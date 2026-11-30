@@ -1,0 +1,570 @@
+{
+  "entities": {
+    "SiteProfile": {
+      "title": "SiteProfile",
+      "description": "Publicly displayed portfolio profile image configuration managed exclusively by the main admin.",
+      "type": "object",
+      "properties": {
+        "avatarUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 750000,
+          "description": "Image URL or compressed data URL for the portfolio profile photo."
+        },
+        "isFullFit": {
+          "type": "boolean",
+          "description": "Whether the profile picture uses object-contain framing."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of the admin user who last updated the profile photo."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last profile update."
+        }
+      },
+      "required": ["avatarUrl", "isFullFit", "updatedBy", "updatedAt"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Real-time site-wide portfolio configuration managed exclusively by the main admin.",
+      "type": "object",
+      "properties": {
+        "operatorTitle": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 100,
+          "description": "Primary role title displayed in Hero and Resume."
+        },
+        "location": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Developer location displayed in About and Resume."
+        },
+        "availability": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Availability summary shown in Terminal and Resume."
+        },
+        "systemStatus": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Status string displayed in About spec sheet and Footer."
+        },
+        "bio": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 500,
+          "description": "Executive bio summary."
+        },
+        "philosophy": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 300,
+          "description": "Engineering philosophy blockquote."
+        },
+        "contactEmail": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160,
+          "description": "Public contact email displayed across portfolio."
+        },
+        "githubUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "GitHub profile URL."
+        },
+        "linkedinUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "LinkedIn profile URL."
+        },
+        "twitterUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "X/Twitter profile URL."
+        },
+        "tryhackmeUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "TryHackMe profile URL."
+        },
+        "specializations": {
+          "type": "array",
+          "description": "Bounded list of Hero typewriter specializations (1-12 items)."
+        },
+        "roles": {
+          "type": "array",
+          "description": "Bounded list of Hero terminal role strings (1-8 items)."
+        },
+        "maintenanceBanner": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240,
+          "description": "Optional top announcement banner text (empty when disabled)."
+        },
+        "showLabsSection": {
+          "type": "boolean",
+          "description": "Whether the Interactive Security Labs section is publicly visible."
+        },
+        "showDefenseGrid": {
+          "type": "boolean",
+          "description": "Whether the Interactive Defense Grid section is publicly visible."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of the admin who last updated site settings."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last settings update."
+        }
+      },
+      "required": [
+        "operatorTitle",
+        "location",
+        "availability",
+        "systemStatus",
+        "bio",
+        "philosophy",
+        "contactEmail",
+        "githubUrl",
+        "linkedinUrl",
+        "twitterUrl",
+        "tryhackmeUrl",
+        "specializations",
+        "roles",
+        "maintenanceBanner",
+        "showLabsSection",
+        "showDefenseGrid",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "ProjectMetadata": {
+      "title": "ProjectMetadata",
+      "description": "Portfolio project metadata managed exclusively by the main admin and publicly readable when not archived.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Java", "Python", "PHP/Web", "Cyber/Networking"],
+          "maxLength": 30
+        },
+        "techStack": {
+          "type": "array",
+          "description": "Bounded list of technologies (1-10 items)."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600
+        },
+        "architectureDetails": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1000
+        },
+        "keyFeatures": {
+          "type": "array",
+          "description": "Bounded list of key project features (1-8 items)."
+        },
+        "metrics": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "githubUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "liveDemoUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "statusBadge": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "demoType": {
+          "type": "string",
+          "enum": [
+            "packet-analyzer",
+            "port-scanner",
+            "auth-system",
+            "intrusion-detection"
+          ],
+          "maxLength": 40
+        },
+        "codeSnippet": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4000
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "archived": {
+          "type": "boolean"
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "category",
+        "techStack",
+        "description",
+        "architectureDetails",
+        "keyFeatures",
+        "metrics",
+        "githubUrl",
+        "liveDemoUrl",
+        "statusBadge",
+        "demoType",
+        "codeSnippet",
+        "featured",
+        "archived",
+        "authorUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Lab": {
+      "title": "Lab",
+      "description": "Cybersecurity lab module created by the main admin and viewable/interpretable by visitors.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120,
+          "description": "Display title of the security lab."
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "pattern": "^[a-z0-9-]+$",
+          "description": "CLI-friendly identifier for running or inspecting the lab in the terminal."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Network Forensics",
+            "Web Security",
+            "Linux & PrivEsc",
+            "Penetration Testing",
+            "Packet Analysis"
+          ],
+          "maxLength": 40,
+          "description": "Cybersecurity discipline category."
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["Apprentice", "Intermediate", "Advanced", "Insane"],
+          "maxLength": 20,
+          "description": "Difficulty rating of the lab."
+        },
+        "environment": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Target OS, kernel, or lab toolchain environment."
+        },
+        "objective": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600,
+          "description": "Concise mission objective of the lab."
+        },
+        "findings": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000,
+          "description": "Key exploitation findings or defensive mitigations."
+        },
+        "tools": {
+          "type": "array",
+          "description": "Bounded list of Kali tools used in this lab (max 8)."
+        },
+        "commands": {
+          "type": "array",
+          "description": "Bounded list of sample Kali CLI commands for this lab (max 10)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Active", "Completed", "Archived"],
+          "maxLength": 20,
+          "description": "Publication status of the lab."
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of the admin who authored the lab."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-modified timestamp."
+        }
+      },
+      "required": [
+        "title",
+        "slug",
+        "category",
+        "difficulty",
+        "environment",
+        "objective",
+        "findings",
+        "tools",
+        "commands",
+        "status",
+        "authorUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Certificate": {
+      "title": "Certificate",
+      "description": "Cybersecurity certification or training achievement uploaded and visually customized by the main admin.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "issuer": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "credentialId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "issuedDate": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "verifyUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1500
+        },
+        "imageDataUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 750000
+        },
+        "borderColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "maxLength": 7
+        },
+        "overlayType": {
+          "type": "string",
+          "enum": ["lightning", "border-shadow", "holo-shimmer", "none"],
+          "maxLength": 20
+        },
+        "lightningColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "maxLength": 7
+        },
+        "lightningStyle": {
+          "type": "string",
+          "enum": ["storm-bolts", "perimeter", "corner-arcs"],
+          "maxLength": 20
+        },
+        "lightningSpeed": {
+          "type": "string",
+          "enum": ["subtle", "medium", "high-voltage"],
+          "maxLength": 20
+        },
+        "screenTheme": {
+          "type": "string",
+          "enum": ["matrix-green", "cyber-cyan", "gold-obsidian", "stealth-dark"],
+          "maxLength": 20
+        },
+        "effects": {
+          "type": "array",
+          "description": "Bounded list of active visual effects on the certificate screen (0-6 items)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Published", "Draft", "Archived"],
+          "maxLength": 20
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "issuer",
+        "credentialId",
+        "issuedDate",
+        "verifyUrl",
+        "notes",
+        "imageDataUrl",
+        "borderColor",
+        "overlayType",
+        "lightningColor",
+        "lightningStyle",
+        "lightningSpeed",
+        "screenTheme",
+        "effects",
+        "status",
+        "featured",
+        "authorUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Allowlist entry identifying an authorized portfolio administrator.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "VisitorStats": {
+      "title": "VisitorStats",
+      "description": "Aggregate public visitor telemetry counter stored at /siteTelemetry/visitorStats.",
+      "type": "object",
+      "properties": {
+        "totalVisitors": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000,
+          "description": "Cumulative count of unique visitor sessions."
+        },
+        "lastUpdatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the most recent visitor increment."
+        }
+      },
+      "required": ["totalVisitors", "lastUpdatedAt"]
+    },
+    "VisitorSession": {
+      "title": "VisitorSession",
+      "description": "Anonymous ephemeral session heartbeat document for counting active site connections.",
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["online", "offline"],
+          "maxLength": 16,
+          "description": "Current session activity state."
+        },
+        "lastSeen": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest heartbeat."
+        }
+      },
+      "required": ["status", "lastSeen"]
+    }
+  },
+  "firestore": {
+    "/siteConfig/{configId}": {
+      "schema": { "$ref": "#/entities/SiteProfile" },
+      "description": "Portfolio configuration documents: 'profile' (SiteProfile) and 'settings' (SiteSettings). Publicly readable, admin-only writes."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/ProjectMetadata" },
+      "description": "Portfolio project metadata managed by the main admin. Non-archived projects are publicly readable."
+    },
+    "/labs/{labId}": {
+      "schema": { "$ref": "#/entities/Lab" },
+      "description": "Cybersecurity labs authored by the main admin. Active and Completed labs are publicly readable."
+    },
+    "/certificates/{certId}": {
+      "schema": { "$ref": "#/entities/Certificate" },
+      "description": "Security certificates uploaded and styled by the main admin. Published certificates are publicly readable."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin UID allowlist records."
+    },
+    "/siteTelemetry/{statId}": {
+      "schema": { "$ref": "#/entities/VisitorStats" },
+      "description": "Aggregate visitor telemetry counter ('visitorStats'). Strictly incremented by +1 per session."
+    },
+    "/visitorSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/VisitorSession" },
+      "description": "Anonymous ephemeral session heartbeats used to display active connections."
+    }
+  }
+}

@@ -1,0 +1,354 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global hardened helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSessionId(id) {
+      return id is string && id.size() >= 16 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    // Zero-read email check safe for list rules + DB allowlist check for writes
+    function isAdminEmail() {
+      return isVerifiedUser() && request.auth.token.email == 'brianmagala80@gmail.com';
+    }
+
+    function isAdmin() {
+      return isAdminEmail() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidSiteProfile(data) {
+      return data.keys().hasAll(['avatarUrl', 'isFullFit', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['avatarUrl', 'isFullFit', 'updatedBy', 'updatedAt'])
+        && data.avatarUrl is string
+        && data.avatarUrl.size() >= 1
+        && data.avatarUrl.size() <= 750000
+        && data.isFullFit is bool
+        && data.updatedBy is string
+        && data.updatedBy.size() >= 1
+        && data.updatedBy.size() <= 128
+        && data.updatedBy == request.auth.uid
+        && data.updatedAt == request.time;
+    }
+
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll([
+        'operatorTitle', 'location', 'availability', 'systemStatus',
+        'bio', 'philosophy', 'contactEmail', 'githubUrl', 'linkedinUrl',
+        'twitterUrl', 'tryhackmeUrl', 'specializations', 'roles',
+        'maintenanceBanner', 'showLabsSection', 'showDefenseGrid',
+        'updatedBy', 'updatedAt'
+      ])
+        && data.keys().hasOnly([
+          'operatorTitle', 'location', 'availability', 'systemStatus',
+          'bio', 'philosophy', 'contactEmail', 'githubUrl', 'linkedinUrl',
+          'twitterUrl', 'tryhackmeUrl', 'specializations', 'roles',
+          'maintenanceBanner', 'showLabsSection', 'showDefenseGrid',
+          'updatedBy', 'updatedAt'
+        ])
+        && data.operatorTitle is string && data.operatorTitle.size() >= 3 && data.operatorTitle.size() <= 100
+        && data.location is string && data.location.size() >= 2 && data.location.size() <= 100
+        && data.availability is string && data.availability.size() >= 2 && data.availability.size() <= 100
+        && data.systemStatus is string && data.systemStatus.size() >= 2 && data.systemStatus.size() <= 80
+        && data.bio is string && data.bio.size() >= 10 && data.bio.size() <= 500
+        && data.philosophy is string && data.philosophy.size() >= 5 && data.philosophy.size() <= 300
+        && data.contactEmail is string && data.contactEmail.size() >= 5 && data.contactEmail.size() <= 160
+        && data.githubUrl is string && data.githubUrl.size() >= 1 && data.githubUrl.size() <= 300
+        && data.linkedinUrl is string && data.linkedinUrl.size() >= 1 && data.linkedinUrl.size() <= 300
+        && data.twitterUrl is string && data.twitterUrl.size() >= 1 && data.twitterUrl.size() <= 300
+        && data.tryhackmeUrl is string && data.tryhackmeUrl.size() >= 1 && data.tryhackmeUrl.size() <= 300
+        && data.specializations is list && data.specializations.size() >= 1 && data.specializations.size() <= 12
+        && data.specializations[0] is string && data.specializations[0].size() <= 50
+        && data.roles is list && data.roles.size() >= 1 && data.roles.size() <= 8
+        && data.roles[0] is string && data.roles[0].size() <= 60
+        && data.maintenanceBanner is string && data.maintenanceBanner.size() <= 240
+        && data.showLabsSection is bool
+        && data.showDefenseGrid is bool
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
+        && data.updatedBy == request.auth.uid
+        && data.updatedAt == request.time;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll([
+        'title', 'category', 'techStack', 'description', 'architectureDetails',
+        'keyFeatures', 'metrics', 'githubUrl', 'liveDemoUrl', 'statusBadge',
+        'demoType', 'codeSnippet', 'featured', 'archived',
+        'authorUid', 'createdAt', 'updatedAt'
+      ])
+        && data.keys().hasOnly([
+          'title', 'category', 'techStack', 'description', 'architectureDetails',
+          'keyFeatures', 'metrics', 'githubUrl', 'liveDemoUrl', 'statusBadge',
+          'demoType', 'codeSnippet', 'featured', 'archived',
+          'authorUid', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 120
+        && data.category is string && data.category.size() <= 30
+        && data.category in ['Java', 'Python', 'PHP/Web', 'Cyber/Networking']
+        && data.techStack is list && data.techStack.size() >= 1 && data.techStack.size() <= 10
+        && data.techStack[0] is string && data.techStack[0].size() <= 40
+        && data.description is string && data.description.size() >= 10 && data.description.size() <= 600
+        && data.architectureDetails is string && data.architectureDetails.size() >= 10 && data.architectureDetails.size() <= 1000
+        && data.keyFeatures is list && data.keyFeatures.size() >= 1 && data.keyFeatures.size() <= 8
+        && data.keyFeatures[0] is string && data.keyFeatures[0].size() <= 200
+        && data.metrics is string && data.metrics.size() >= 2 && data.metrics.size() <= 120
+        && data.githubUrl is string && data.githubUrl.size() >= 1 && data.githubUrl.size() <= 300
+        && data.liveDemoUrl is string && data.liveDemoUrl.size() >= 1 && data.liveDemoUrl.size() <= 300
+        && data.statusBadge is string && data.statusBadge.size() >= 2 && data.statusBadge.size() <= 40
+        && data.demoType is string && data.demoType.size() <= 40
+        && data.demoType in ['packet-analyzer', 'port-scanner', 'auth-system', 'intrusion-detection']
+        && data.codeSnippet is string && data.codeSnippet.size() <= 4000
+        && data.featured is bool
+        && data.archived is bool
+        && data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128
+        && data.authorUid == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidLab(data) {
+      return data.keys().hasAll([
+        'title', 'slug', 'category', 'difficulty', 'environment',
+        'objective', 'findings', 'tools', 'commands', 'status',
+        'authorUid', 'createdAt', 'updatedAt'
+      ])
+        && data.keys().hasOnly([
+          'title', 'slug', 'category', 'difficulty', 'environment',
+          'objective', 'findings', 'tools', 'commands', 'status',
+          'authorUid', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 120
+        && data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 60 && data.slug.matches('^[a-z0-9-]+$')
+        && data.category is string && data.category.size() <= 40
+        && data.category in ['Network Forensics', 'Web Security', 'Linux & PrivEsc', 'Penetration Testing', 'Packet Analysis']
+        && data.difficulty is string && data.difficulty.size() <= 20
+        && data.difficulty in ['Apprentice', 'Intermediate', 'Advanced', 'Insane']
+        && data.environment is string && data.environment.size() >= 2 && data.environment.size() <= 120
+        && data.objective is string && data.objective.size() >= 10 && data.objective.size() <= 600
+        && data.findings is string && data.findings.size() >= 5 && data.findings.size() <= 1000
+        && data.tools is list && data.tools.size() >= 1 && data.tools.size() <= 8
+        && data.tools[0] is string && data.tools[0].size() <= 40
+        && data.commands is list && data.commands.size() >= 1 && data.commands.size() <= 10
+        && data.commands[0] is string && data.commands[0].size() <= 200
+        && data.status is string && data.status.size() <= 20
+        && data.status in ['Active', 'Completed', 'Archived']
+        && data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128
+        && data.authorUid == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidCertificate(data) {
+      return data.keys().hasAll([
+        'title', 'issuer', 'credentialId', 'issuedDate', 'verifyUrl',
+        'notes', 'imageDataUrl', 'borderColor', 'overlayType',
+        'lightningColor', 'lightningStyle', 'lightningSpeed',
+        'screenTheme', 'effects', 'status', 'featured',
+        'authorUid', 'createdAt', 'updatedAt'
+      ])
+        && data.keys().hasOnly([
+          'title', 'issuer', 'credentialId', 'issuedDate', 'verifyUrl',
+          'notes', 'imageDataUrl', 'borderColor', 'overlayType',
+          'lightningColor', 'lightningStyle', 'lightningSpeed',
+          'screenTheme', 'effects', 'status', 'featured',
+          'authorUid', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 120
+        && data.issuer is string && data.issuer.size() >= 2 && data.issuer.size() <= 60
+        && data.credentialId is string && data.credentialId.size() <= 80
+        && data.issuedDate is string && data.issuedDate.size() <= 40
+        && data.verifyUrl is string && data.verifyUrl.size() <= 300
+        && data.notes is string && data.notes.size() <= 1500
+        && data.imageDataUrl is string && data.imageDataUrl.size() <= 750000
+        && data.borderColor is string && data.borderColor.size() == 7 && data.borderColor.matches('^#[0-9a-fA-F]{6}$')
+        && data.overlayType is string && data.overlayType.size() <= 20
+        && data.overlayType in ['lightning', 'border-shadow', 'holo-shimmer', 'none']
+        && data.lightningColor is string && data.lightningColor.size() == 7 && data.lightningColor.matches('^#[0-9a-fA-F]{6}$')
+        && data.lightningStyle is string && data.lightningStyle.size() <= 20
+        && data.lightningStyle in ['storm-bolts', 'perimeter', 'corner-arcs']
+        && data.lightningSpeed is string && data.lightningSpeed.size() <= 20
+        && data.lightningSpeed in ['subtle', 'medium', 'high-voltage']
+        && data.screenTheme is string && data.screenTheme.size() <= 20
+        && data.screenTheme in ['matrix-green', 'cyber-cyan', 'gold-obsidian', 'stealth-dark']
+        && data.effects is list && data.effects.size() <= 6
+        && (data.effects.size() == 0 || (data.effects[0] is string && data.effects[0].size() <= 30))
+        && data.status is string && data.status.size() <= 20
+        && data.status in ['Published', 'Draft', 'Archived']
+        && data.featured is bool
+        && data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128
+        && data.authorUid == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidVisitorStatsBase(data) {
+      return data.keys().hasAll(['totalVisitors', 'lastUpdatedAt'])
+        && data.keys().hasOnly(['totalVisitors', 'lastUpdatedAt'])
+        && data.totalVisitors is int
+        && data.totalVisitors >= 0
+        && data.totalVisitors <= 1000000000
+        && data.lastUpdatedAt == request.time;
+    }
+
+    function isValidVisitorSession(data) {
+      return data.keys().hasAll(['status', 'lastSeen'])
+        && data.keys().hasOnly(['status', 'lastSeen'])
+        && data.status is string
+        && data.status in ['online', 'offline']
+        && data.lastSeen == request.time;
+    }
+
+    // Portfolio public configuration: visitors read specific doc IDs ('profile', 'settings'), only main admin writes
+    match /siteConfig/{configId} {
+      allow get: if isValidId(configId) && (configId == 'profile' || configId == 'settings');
+      allow list: if false;
+      allow create: if isAdmin() && isValidId(configId) && (
+        (configId == 'profile' && isValidSiteProfile(incoming())) ||
+        (configId == 'settings' && isValidSiteSettings(incoming()))
+      );
+      allow update: if isAdmin() && isValidId(configId) && (
+        (configId == 'profile' && isValidSiteProfile(incoming()) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['avatarUrl', 'isFullFit', 'updatedBy', 'updatedAt'])) ||
+        (configId == 'settings' && isValidSiteSettings(incoming()) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'operatorTitle', 'location', 'availability', 'systemStatus',
+            'bio', 'philosophy', 'contactEmail', 'githubUrl', 'linkedinUrl',
+            'twitterUrl', 'tryhackmeUrl', 'specializations', 'roles',
+            'maintenanceBanner', 'showLabsSection', 'showDefenseGrid',
+            'updatedBy', 'updatedAt'
+          ]))
+      );
+      allow delete: if isAdmin() && isValidId(configId) && (configId == 'profile' || configId == 'settings');
+    }
+
+    // Project Metadata: non-archived projects publicly readable, only main admin can write or read archived
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (
+        existing().archived == false || isAdmin()
+      );
+      allow list: if resource.data.archived == false || isAdminEmail();
+      allow create: if isAdmin() && isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().authorUid == existing().authorUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'techStack', 'description', 'architectureDetails',
+          'keyFeatures', 'metrics', 'githubUrl', 'liveDemoUrl', 'statusBadge',
+          'demoType', 'codeSnippet', 'featured', 'archived', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(projectId);
+    }
+
+    // Security Labs: Active/Completed publicly readable, only main admin can write or read Archived
+    match /labs/{labId} {
+      allow get: if isValidId(labId) && (
+        existing().status in ['Active', 'Completed'] || isAdmin()
+      );
+      allow list: if resource.data.status in ['Active', 'Completed'] || isAdminEmail();
+      allow create: if isAdmin() && isValidId(labId)
+        && isValidLab(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(labId)
+        && isValidLab(incoming())
+        && incoming().authorUid == existing().authorUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'slug', 'category', 'difficulty', 'environment',
+          'objective', 'findings', 'tools', 'commands', 'status', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(labId);
+    }
+
+    // Security Certificates: Published certificates publicly readable, only main admin can write or read Draft/Archived
+    match /certificates/{certId} {
+      allow get: if isValidId(certId) && (
+        existing().status == 'Published' || isAdmin()
+      );
+      allow list: if resource.data.status == 'Published' || isAdminEmail();
+      allow create: if isAdmin() && isValidId(certId)
+        && isValidCertificate(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(certId)
+        && isValidCertificate(incoming())
+        && incoming().authorUid == existing().authorUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'issuer', 'credentialId', 'issuedDate', 'verifyUrl',
+          'notes', 'imageDataUrl', 'borderColor', 'overlayType',
+          'lightningColor', 'lightningStyle', 'lightningSpeed',
+          'screenTheme', 'effects', 'status', 'featured', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(certId);
+    }
+
+    // Aggregate Visitor Telemetry: visitors can read 'visitorStats' and increment strictly by +1
+    match /siteTelemetry/{statId} {
+      allow get: if isValidId(statId) && statId == 'visitorStats';
+      allow list: if false;
+      allow create: if isValidId(statId) && statId == 'visitorStats'
+        && isValidVisitorStatsBase(incoming())
+        && incoming().totalVisitors == 1;
+      allow update: if isValidId(statId) && statId == 'visitorStats'
+        && isValidVisitorStatsBase(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['totalVisitors', 'lastUpdatedAt'])
+        && (
+          incoming().totalVisitors == existing().totalVisitors + 1 ||
+          isAdmin()
+        );
+      allow delete: if isAdmin() && isValidId(statId) && statId == 'visitorStats';
+    }
+
+    // Anonymous Ephemeral Visitor Sessions: used to count active connections without PII
+    match /visitorSessions/{sessionId} {
+      allow get: if isValidSessionId(sessionId);
+      allow list: if resource.data.status == 'online'
+        && request.query.limit != null
+        && request.query.limit <= 100;
+      allow create: if isValidSessionId(sessionId)
+        && isValidVisitorSession(incoming())
+        && incoming().status == 'online';
+      allow update: if isValidSessionId(sessionId)
+        && isValidVisitorSession(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'lastSeen']);
+      allow delete: if isAdmin() && isValidSessionId(sessionId);
+    }
+
+    // Admin allowlist (read own entry only; managed via Firebase console)
+    match /admins/{uid} {
+      allow get: if isVerifiedUser() && isValidId(uid) && request.auth.uid == uid;
+      allow list: if false;
+      allow write: if false;
+    }
+  }
+}
