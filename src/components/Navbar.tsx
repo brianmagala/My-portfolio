@@ -41,7 +41,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResume }) => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
 
-      const sections = ['home', 'about', 'skills', 'projects', 'labs', 'defense-grid', 'terminal', 'certificates', 'contact'];
+      const sections = ['home', 'about', 'skills', 'journey', 'projects', 'labs', 'defense-grid', 'terminal', 'certificates', 'contact'];
       const scrollPos = window.scrollY + 200;
 
       for (const section of sections) {
@@ -64,6 +64,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResume }) => {
   const navLinks = [
     { name: 'About', href: '#about' },
     { name: 'Skills', href: '#skills' },
+    { name: 'Journey', href: '#journey' },
     { name: 'Projects', href: '#projects' },
     ...(siteConfig.showLabsSection ? [{ name: 'Labs', href: '#labs' }] : []),
     { name: 'Terminal', href: '#terminal' },
@@ -110,7 +111,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResume }) => {
                 </div>
               )}
             </div>
-            <div className="flex flex-col">
+            <div className="flex flex-col whitespace-nowrap">
               <span className="font-mono text-sm font-semibold tracking-wider text-slate-100 group-hover:text-cyan-400 transition-colors">
                 SEMAKULA BRIAN
               </span>
@@ -123,7 +124,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResume }) => {
         </div>
 
         {/* Desktop Navigation */}
-        <nav id="desktop-nav" className="hidden md:flex items-center gap-1 lg:gap-2">
+        <nav id="desktop-nav" className="hidden md:flex items-center gap-0.5 lg:gap-1">
           {navLinks.map((link) => {
             const isActive = activeSection === link.href.substring(1);
             return (
@@ -131,7 +132,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResume }) => {
                 key={link.name}
                 href={link.href}
                 id={`nav-link-${link.name.toLowerCase()}`}
-                className={`px-3 py-1.5 rounded-md text-sm font-mono transition-all relative ${
+                className={`px-2 lg:px-3 py-1.5 rounded-md text-sm font-mono transition-all relative ${
                   isActive
                     ? 'text-cyan-400 font-semibold bg-cyan-950/30 border border-cyan-500/30'
                     : 'text-slate-300 hover:text-cyan-300 hover:bg-slate-800/40'
@@ -218,7 +219,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResume }) => {
           <a
             href="#contact"
             id="nav-contact-btn"
-            className="flex items-center gap-1.5 px-4 py-2 rounded-md text-xs font-mono font-semibold text-slate-950 bg-cyan-400 hover:bg-cyan-300 hover:shadow-[0_0_20px_rgba(0,240,255,0.4)] transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-md text-xs font-mono font-semibold whitespace-nowrap text-slate-950 bg-cyan-400 hover:bg-cyan-300 hover:shadow-[0_0_20px_rgba(0,240,255,0.4)] transition-all cursor-pointer"
           >
             <Send className="w-3.5 h-3.5" />
             <span>Contact Me</span>

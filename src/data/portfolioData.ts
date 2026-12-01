@@ -35,7 +35,7 @@ export const DEVELOPER_INFO = {
     { label: 'Status', value: 'Available for Hire' },
   ],
   socials: {
-    github: 'https://github.com/semakulabrian',
+    github: 'https://github.com/brianmagala',
     linkedin: 'https://linkedin.com/in/semakula-brian-magala',
     twitter: 'https://x.com/semakula_brian',
     tryhackme: 'https://tryhackme.com/p/brianmagala',
@@ -177,7 +177,7 @@ export const PROJECTS: ProjectItem[] = [
       'Export captures to Wireshark-compatible PCAP and JSON files'
     ],
     metrics: '45,000 pps throughput • <2ms latency • 0% drops',
-    githubUrl: 'https://github.com/semakulabrian/java-network-packet-analyzer',
+    githubUrl: 'https://github.com/brianmagala/java-network-packet-analyzer',
     liveDemoUrl: '#',
     statusBadge: 'v2.4 Stable',
     demoType: 'packet-analyzer',
@@ -204,7 +204,7 @@ while (isCapturing) {
       'Automated remediation report generation with severity grading'
     ],
     metrics: '1,000 ports in 3.2s • OWASP Header Checks • Auto-Reports',
-    githubUrl: 'https://github.com/semakulabrian/python-vuln-port-scanner',
+    githubUrl: 'https://github.com/brianmagala/python-vuln-port-scanner',
     liveDemoUrl: '#',
     statusBadge: 'Production Ready',
     demoType: 'port-scanner',
@@ -234,7 +234,7 @@ async def scan_port(ip: str, port: int, timeout: float = 0.5) -> Optional[PortRe
       'OAuth 2.0 integration for GitHub and Google authentication'
     ],
     metrics: 'OWASP ASVS Compliant • 0 Timing Leaks • Argon2id Hardened',
-    githubUrl: 'https://github.com/semakulabrian/php-secure-enterprise-auth',
+    githubUrl: 'https://github.com/brianmagala/php-secure-enterprise-auth',
     liveDemoUrl: '#',
     statusBadge: 'Security Audited',
     demoType: 'auth-system',
@@ -269,7 +269,7 @@ public function hashPassword(string $secret): string {
       'Sub-50ms threat isolation preventing denial-of-service escalation'
     ],
     metrics: 'Sub-50ms Isolation • Auto-iptables • SIEM-Ready Logs',
-    githubUrl: 'https://github.com/semakulabrian/custom-intrusion-detection-ids',
+    githubUrl: 'https://github.com/brianmagala/custom-intrusion-detection-ids',
     liveDemoUrl: '#',
     statusBadge: 'Active Defense',
     demoType: 'intrusion-detection',
@@ -496,7 +496,7 @@ export const DEFAULT_CERTIFICATES: CertificateItem[] = [
     issuer: 'HackVerse',
     credentialId: 'HV-CTF-2025-07',
     issuedDate: '2025 • Active',
-    verifyUrl: 'https://github.com/semakulabrian',
+    verifyUrl: 'https://github.com/brianmagala',
     notes:
       'Competing in HackVerse CTF challenges focused on raw packet analysis, binary/web exploitation, and rapid defensive firewall scripting.',
     imageDataUrl: '',

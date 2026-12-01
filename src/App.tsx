@@ -14,6 +14,7 @@ import { Hero } from './components/Hero';
 import { About } from './components/About';
 import { ProfileUploadSection } from './components/ProfileUploadSection';
 import { Skills } from './components/Skills';
+import { Journey } from './components/Journey';
 import { Projects } from './components/Projects';
 import { LabsSection } from './components/LabsSection';
 import { TerminalWidget } from './components/Terminal';
@@ -85,6 +86,9 @@ const PortfolioContent: React.FC = () => {
 
           {/* Interactive Skills & Matrix Section */}
           <Skills />
+
+          {/* Public learning journey / roadmap tracker */}
+          <Journey />
 
           {/* Projects Gallery with Interactive Filtering & Simulation Labs */}
           <Projects />
