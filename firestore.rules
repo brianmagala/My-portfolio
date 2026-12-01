@@ -148,7 +148,7 @@ service cloud.firestore {
         && data.title is string && data.title.size() >= 3 && data.title.size() <= 120
         && data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 60 && data.slug.matches('^[a-z0-9-]+$')
         && data.category is string && data.category.size() <= 40
-        && data.category in ['Network Forensics', 'Web Security', 'Linux & PrivEsc', 'Penetration Testing', 'Packet Analysis']
+        && data.category in ['Network Forensics', 'Web Security', 'Linux & PrivEsc', 'Penetration Testing', 'Packet Analysis', 'Scripting & Automation', 'Hardware & ICS']
         && data.difficulty is string && data.difficulty.size() <= 20
         && data.difficulty in ['Apprentice', 'Intermediate', 'Advanced', 'Insane']
         && data.environment is string && data.environment.size() >= 2 && data.environment.size() <= 120

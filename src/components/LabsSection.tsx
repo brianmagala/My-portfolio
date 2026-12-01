@@ -27,6 +27,8 @@ const LAB_CATEGORIES: Array<'All' | LabCategory> = [
   'Network Forensics',
   'Penetration Testing',
   'Packet Analysis',
+  'Scripting & Automation',
+  'Hardware & ICS',
   'Web Security',
   'Linux & PrivEsc',
 ];
