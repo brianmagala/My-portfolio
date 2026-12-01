@@ -293,7 +293,7 @@ export const Contact: React.FC = () => {
                     </div>
                     <div>
                       <span className="text-white font-bold block">GitHub</span>
-                      <span className="text-[11px] text-slate-400">@semakulabrian</span>
+                      <span className="text-[11px] text-slate-400">@brianmagala</span>
                     </div>
                   </div>
                   <ExternalLink className="w-4 h-4 text-slate-500 group-hover:text-cyan-400" />
