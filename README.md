@@ -56,8 +56,11 @@ phase `status`), commit, and the site updates.
 - **Journey** section with phase cards, milestone checklist and progress bar
 - Skills with an interactive skill-to-project dependency graph
 - Projects gallery with interactive simulation demos
-- Security **Labs** section for write-ups (category, difficulty, tools, commands)
-- **Certificates** gallery with verification links
+- Security **Labs** section for write-ups (category, difficulty, tools, commands). Categories include Scripting &
+  Automation and Hardware & ICS for the PLC / hardware track. After pulling this change, deploy `firestore.rules`
+  (`firebase deploy --only firestore:rules`) so the new categories can be saved.
+- **Certificates** gallery with verification links. The built-in cards are honest "planned / in progress" placeholders;
+  add real credentials in the admin console as you earn them
 - Kali-style **CLI terminal** widget
 - Admin console (Google sign-in, verified email only) to edit site settings, projects, labs and certificates live
 - Firestore data with strict, default-deny security rules
@@ -129,5 +132,4 @@ Unauthorised access is a crime, including under Uganda's Computer Misuse Act, 20
 
 ## License
 
-No license has been chosen yet; all rights reserved by default. Add a `LICENSE` file (for example MIT) if you want others
-to reuse the code.
+[MIT](LICENSE) © 2026 Semakula Brian Magala. Change it if you prefer different terms.

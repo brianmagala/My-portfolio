@@ -75,7 +75,9 @@ export type LabCategory =
   | 'Web Security'
   | 'Linux & PrivEsc'
   | 'Penetration Testing'
-  | 'Packet Analysis';
+  | 'Packet Analysis'
+  | 'Scripting & Automation'
+  | 'Hardware & ICS';
 
 export type LabDifficulty = 'Apprentice' | 'Intermediate' | 'Advanced' | 'Insane';
 

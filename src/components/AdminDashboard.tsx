@@ -29,6 +29,8 @@ const LAB_CATEGORIES: LabCategory[] = [
   'Linux & PrivEsc',
   'Penetration Testing',
   'Packet Analysis',
+  'Scripting & Automation',
+  'Hardware & ICS',
 ];
 
 const LAB_DIFFICULTIES: LabDifficulty[] = [

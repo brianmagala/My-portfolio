@@ -287,7 +287,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume }) => {
                 <span className="text-slate-500 flex items-center gap-1">
                   <span>Refract:</span>
                 </span>
-                {(['SEMAKULA BRIAN', 'CYBER SPECIALIST', 'SYSTEMS ARCHITECT'] as const).map((phrase) => (
+                {(['SEMAKULA BRIAN', 'ETHICAL HACKER IN TRAINING', 'CS STUDENT'] as const).map((phrase) => (
                   <button
                     key={phrase}
                     onClick={() => setWarpPhrase(phrase)}
@@ -356,10 +356,10 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume }) => {
               variants={shouldReduceMotion ? undefined : heroItemVariants}
               className="text-base text-slate-300 max-w-2xl mb-8 leading-relaxed"
             >
-              Building high-throughput backend architectures and resilient network defenses in{' '}
+              Computer Science student building software in{' '}
               <strong className="text-cyan-300 font-semibold">Java</strong>,{' '}
               <strong className="text-emerald-300 font-semibold">Python</strong>, and{' '}
-              <strong className="text-teal-300 font-semibold">PHP</strong>.
+              <strong className="text-teal-300 font-semibold">PHP</strong>, and learning ethical hacking in public.
             </motion.p>
 
             {/* Core Stacks Pill Strip */}
@@ -550,7 +550,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume }) => {
                         <ShieldCheck className="w-3.5 h-3.5 text-cyan-400 inline" />
                       </h3>
                       <p className="text-[11px] font-mono text-slate-400 mt-0.5">
-                        Systems & Cyber Specialist
+                        CS Student · Aspiring Ethical Hacker
                       </p>
                       {isAdmin && (
                         <button

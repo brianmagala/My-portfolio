@@ -1560,7 +1560,7 @@ export const TerminalWidget: React.FC = () => {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-400">Target Roles:</span>
-                  <span className="text-white">Software Dev / Cyber Specialist</span>
+                  <span className="text-white">CS Student / Aspiring Ethical Hacker</span>
                 </div>
               </div>
 
