@@ -12,21 +12,22 @@ import {
   X,
   Copy,
   Check,
-  Lock,
   LayoutDashboard,
 } from 'lucide-react';
 import { useLabs, LabInput } from '../context/LabsContext';
 import { useAuth } from '../context/AuthContext';
 import { LabCategory, LabItem } from '../types';
+import { LAB_STRUCTURED_META, LAB_CATEGORY_DEFAULTS } from '../data/portfolioData';
 import { AdminLabModal } from './AdminLabModal';
 import { AdminDashboard } from './AdminDashboard';
-import { ElectricBorder } from './ElectricBorder';
 
 const LAB_CATEGORIES: Array<'All' | LabCategory> = [
   'All',
   'Network Forensics',
   'Penetration Testing',
   'Packet Analysis',
+  'Scripting & Automation',
+  'Hardware & ICS',
   'Web Security',
   'Linux & PrivEsc',
 ];
@@ -47,8 +48,7 @@ export const LabsSection: React.FC = () => {
   const filteredLabs = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return labs.filter((lab) => {
-      const catMatch =
-        selectedCategory === 'All' || lab.category === selectedCategory;
+      const catMatch = selectedCategory === 'All' || lab.category === selectedCategory;
       if (!catMatch) return false;
       if (!q) return true;
       return (
@@ -71,7 +71,6 @@ export const LabsSection: React.FC = () => {
       new CustomEvent('cyber-navigate', {
         detail: {
           targetId: 'terminal',
-          shortcutLabel: `LAB:${lab.slug.toUpperCase()}`,
           highlight: true,
           focusSelector: '#terminal-cli-input',
         },
@@ -93,43 +92,32 @@ export const LabsSection: React.FC = () => {
     }
   };
 
-  const getDifficultyStyle = (diff: LabItem['difficulty']) => {
-    switch (diff) {
-      case 'Apprentice':
-        return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40';
-      case 'Intermediate':
-        return 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40';
-      case 'Advanced':
-        return 'bg-amber-500/15 text-amber-300 border-amber-500/40';
-      case 'Insane':
-        return 'bg-rose-500/15 text-rose-300 border-rose-500/40';
-    }
-  };
+  const getStructuredMeta = (lab: LabItem) =>
+    LAB_STRUCTURED_META[lab.id] || LAB_CATEGORY_DEFAULTS[lab.category];
 
   return (
-    <section id="labs" className="py-24 relative bg-[#090E17] border-y border-slate-800/80 cyber-grid">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <section id="labs" className="fx-section py-20 sm:py-24 bg-[#0D1728]/50 border-y border-slate-800/80">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-50px' }}
-          transition={{ duration: 0.5 }}
-          className="flex flex-col items-center text-center mb-10"
+          transition={{ duration: 0.45 }}
+          className="max-w-2xl mb-10"
         >
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950/50 border border-emerald-500/30 text-xs font-mono text-emerald-400 mb-3">
-            <FlaskConical className="w-3.5 h-3.5 text-emerald-400" />
-            <span>03B // KALI_SECURITY_LABS</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight mb-4">
-            Interactive <span className="text-cyan-400">Security Labs</span>
+          <span className="text-xs font-mono uppercase tracking-[0.18em] text-[#22D3EE]">
+            Security Laboratories
+          </span>
+          <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-[#F8FAFC] tracking-tight">
+            Laboratory Write-Ups & Walkthroughs
           </h2>
-          <p className="text-slate-400 max-w-2xl text-base">
-            Hands-on penetration testing, packet dissection, and defense labs. Inspect briefings below or interpret any lab directly inside the Kali Linux terminal.
+          <p className="mt-3 text-base text-[#94A3B8]">
+            Structured lab reports covering objective, environment, tools, methodology, findings, remediation, and captured command output.
           </p>
         </motion.div>
 
-        {/* Controls Bar: Filters + Search + Admin Add Button */}
+        {/* Controls Bar */}
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 mb-8">
           <div className="flex flex-wrap items-center gap-2">
             {LAB_CATEGORIES.map((cat) => (
@@ -137,10 +125,10 @@ export const LabsSection: React.FC = () => {
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                   selectedCategory === cat
-                    ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/60 shadow-[0_0_12px_rgba(0,240,255,0.2)]'
-                    : 'bg-slate-900/80 text-slate-400 border border-slate-800 hover:text-slate-200 hover:border-slate-700'
+                    ? 'bg-[#A3E635] text-[#080E19] font-semibold'
+                    : 'bg-[#111F33] text-[#94A3B8] border border-slate-800 hover:text-[#F8FAFC]'
                 }`}
               >
                 {cat}
@@ -156,24 +144,20 @@ export const LabsSection: React.FC = () => {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search labs or tools..."
-                className="w-full pl-8 pr-3 py-2 rounded-lg bg-slate-950/90 border border-slate-800 text-xs font-mono text-white placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/50"
+                className="w-full pl-8 pr-3 py-2 rounded-lg bg-[#080E19] border border-slate-800 text-xs font-mono text-[#F8FAFC] placeholder:text-slate-500 focus:outline-none focus:border-[#A3E635]/60"
               />
             </div>
 
-            {isAdmin ? (
+            {isAdmin && (
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   id="admin-toggle-dashboard-btn"
                   onClick={() => setIsDashboardOpen((prev) => !prev)}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg font-mono font-bold text-xs border transition-all cursor-pointer ${
-                    isDashboardOpen
-                      ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/60 shadow-[0_0_15px_rgba(0,240,255,0.2)]'
-                      : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-cyan-500/40 hover:text-cyan-300'
-                  }`}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg font-mono text-xs bg-[#111F33] text-[#22D3EE] border border-[#22D3EE]/40 cursor-pointer"
                 >
-                  <LayoutDashboard className="w-4 h-4" />
-                  <span>{isDashboardOpen ? 'Hide Dashboard' : 'Admin Dashboard'}</span>
+                  <LayoutDashboard className="w-3.5 h-3.5" />
+                  <span>{isDashboardOpen ? 'Hide Dashboard' : 'Dashboard'}</span>
                 </button>
                 <button
                   type="button"
@@ -182,25 +166,17 @@ export const LabsSection: React.FC = () => {
                     setEditingLab(null);
                     setIsEditorOpen(true);
                   }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-mono font-bold text-xs shadow-[0_0_20px_rgba(16,185,129,0.3)] transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#A3E635] hover:bg-[#84CC16] text-[#080E19] font-semibold text-xs cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
-                  <span>Add New Lab</span>
+                  <span>Add Lab</span>
                 </button>
               </div>
-            ) : (
-              <span
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900/70 border border-slate-800 text-[11px] font-mono text-slate-500"
-                title="Only the main admin can add or edit labs"
-              >
-                <Lock className="w-3 h-3 text-slate-500" />
-                <span>Read-Only Mode</span>
-              </span>
             )}
           </div>
         </div>
 
-        {/* Authenticated Admin Labs Dashboard */}
+        {/* Admin Dashboard */}
         <AnimatePresence>
           {isAdmin && isDashboardOpen && (
             <AdminDashboard onCollapse={() => setIsDashboardOpen(false)} />
@@ -209,95 +185,92 @@ export const LabsSection: React.FC = () => {
 
         {/* Labs Grid */}
         {loading && labs.length === 0 ? (
-          <div className="text-center py-12 font-mono text-xs text-cyan-400">
-            SYNCHRONIZING LAB MODULES...
+          <div className="text-center py-12 font-mono text-xs text-[#22D3EE]">
+            Loading security laboratories...
           </div>
         ) : filteredLabs.length === 0 ? (
-          <div className="text-center py-12 rounded-2xl bg-slate-900/50 border border-slate-800 font-mono text-xs text-slate-400">
+          <div className="text-center py-12 rounded-2xl bg-[#111F33] border border-slate-800 text-sm text-[#94A3B8]">
             No labs match your current filter.
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {filteredLabs.map((lab) => (
-              <motion.div
+              <motion.article
                 key={lab.id}
                 layout
-                initial={{ opacity: 0, y: 14 }}
+                initial={{ opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.35 }}
-                className="rounded-2xl bg-slate-900/75 border border-slate-800 hover:border-cyan-500/40 p-6 flex flex-col justify-between transition-all shadow-lg"
+                transition={{ duration: 0.3 }}
+                className="fx-card rounded-2xl bg-[#111F33] border border-slate-800 p-6 flex flex-col justify-between"
               >
                 <div>
-                  {/* Top Badges */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3 font-mono">
-                    <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded text-[10px] bg-slate-950 border border-cyan-500/30 text-cyan-300">
-                        /{lab.slug}
-                      </span>
-                      <span
-                        className={`px-2 py-0.5 rounded text-[10px] border ${getDifficultyStyle(
-                          lab.difficulty
-                        )}`}
-                      >
-                        {lab.difficulty}
-                      </span>
-                    </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs font-mono">
+                    <span className="text-[#22D3EE]">
+                      {lab.category} · {lab.difficulty}
+                    </span>
                     <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
-                        lab.status === 'Active'
-                          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
-                          : lab.status === 'Completed'
-                          ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40'
-                          : 'bg-slate-800 text-slate-400 border-slate-700'
+                      className={`px-2 py-0.5 rounded text-[11px] border ${
+                        lab.status === 'Completed'
+                          ? 'bg-[#A3E635]/15 text-[#A3E635] border-[#A3E635]/40'
+                          : lab.status === 'Active'
+                          ? 'bg-[#22D3EE]/15 text-[#22D3EE] border-[#22D3EE]/40'
+                          : 'bg-slate-800 text-[#94A3B8] border-slate-700'
                       }`}
                     >
-                      {lab.status.toUpperCase()}
+                      {lab.status}
                     </span>
                   </div>
 
-                  <h3 className="text-lg font-bold text-white font-mono mb-1.5">
+                  <h3 className="text-lg font-bold text-[#F8FAFC] mb-1.5">
                     {lab.title}
                   </h3>
-                  <p className="text-[11px] font-mono text-emerald-400/90 mb-3">
+                  <p className="text-xs font-mono text-[#94A3B8] mb-4">
                     {lab.environment}
                   </p>
-                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
-                    {lab.objective}
-                  </p>
 
-                  {/* Tools */}
-                  <div className="flex flex-wrap gap-1.5 mb-5">
-                    {lab.tools.map((tool) => (
-                      <span
-                        key={tool}
-                        className="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-[11px] font-mono text-cyan-300/90"
-                      >
-                        {tool}
+                  <div className="space-y-3 text-xs sm:text-sm mb-5">
+                    <div>
+                      <span className="font-mono text-[11px] uppercase tracking-wider text-[#A3E635] block mb-0.5">
+                        Objective
                       </span>
-                    ))}
+                      <p className="text-slate-200 leading-relaxed">{lab.objective}</p>
+                    </div>
+                    <div>
+                      <span className="font-mono text-[11px] uppercase tracking-wider text-[#22D3EE] block mb-0.5">
+                        Findings
+                      </span>
+                      <p className="text-[#94A3B8] leading-relaxed">{lab.findings}</p>
+                    </div>
+                  </div>
+
+                  <div className="pt-3 border-t border-slate-800/80 mb-4">
+                    <span className="text-[11px] font-mono text-slate-500 mr-2">Tools:</span>
+                    <span className="text-xs font-mono text-[#F8FAFC]">
+                      {lab.tools.join(' · ')}
+                    </span>
                   </div>
                 </div>
 
                 {/* Action Footer */}
-                <div className="pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+                <div className="pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => setInspectingLab(lab)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 hover:border-cyan-500/50 text-slate-200 hover:text-cyan-300 text-xs font-mono transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#080E19] border border-slate-700 hover:border-[#22D3EE]/60 text-[#F8FAFC] text-xs font-medium transition-colors cursor-pointer"
                     >
-                      <Eye className="w-3.5 h-3.5 text-cyan-400" />
-                      <span>View Lab</span>
+                      <Eye className="w-3.5 h-3.5 text-[#22D3EE]" />
+                      <span>Full Write-Up</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => handleInterpretInTerminal(lab)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-400/15 hover:bg-cyan-400 text-cyan-300 hover:text-slate-950 border border-cyan-500/40 text-xs font-mono font-bold transition-all cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#A3E635] hover:bg-[#84CC16] text-[#080E19] text-xs font-semibold transition-colors cursor-pointer"
                     >
                       <TerminalIcon className="w-3.5 h-3.5" />
-                      <span>Run in Kali</span>
+                      <span>Run in Terminal</span>
                     </button>
                   </div>
 
@@ -309,12 +282,8 @@ export const LabsSection: React.FC = () => {
                           setEditingLab(lab);
                           setIsEditorOpen(true);
                         }}
-                        title={
-                          lab.isBuiltIn
-                            ? 'Save custom editable copy to Firestore'
-                            : 'Edit lab'
-                        }
-                        className="p-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-300 hover:text-cyan-300 hover:border-cyan-500/40 transition-colors cursor-pointer"
+                        title={lab.isBuiltIn ? 'Customize lab copy' : 'Edit lab'}
+                        className="p-2 rounded-lg bg-[#080E19] border border-slate-700 text-slate-300 hover:text-[#A3E635] cursor-pointer"
                       >
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
@@ -327,9 +296,9 @@ export const LabsSection: React.FC = () => {
                                 setConfirmDeleteId(null);
                                 void deleteLab(lab.id);
                               }}
-                              className="px-2 py-1 rounded bg-rose-500 hover:bg-rose-400 text-white font-bold cursor-pointer"
+                              className="px-2 py-1 rounded bg-rose-500 text-white font-semibold cursor-pointer"
                             >
-                              Confirm
+                              Delete
                             </button>
                             <button
                               type="button"
@@ -344,7 +313,7 @@ export const LabsSection: React.FC = () => {
                             type="button"
                             onClick={() => setConfirmDeleteId(lab.id)}
                             title="Delete lab"
-                            className="p-1.5 rounded-lg bg-slate-950 border border-slate-700 text-rose-400 hover:bg-rose-950/60 hover:border-rose-500/50 transition-colors cursor-pointer"
+                            className="p-2 rounded-lg bg-[#080E19] border border-slate-700 text-rose-400 hover:border-rose-500/50 cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -353,116 +322,165 @@ export const LabsSection: React.FC = () => {
                     </div>
                   )}
                 </div>
-              </motion.div>
+              </motion.article>
             ))}
           </div>
         )}
       </div>
 
-      {/* Lab Inspection Modal */}
+      {/* Structured Lab Write-Up Modal */}
       <AnimatePresence>
-        {inspectingLab && (
-          <div
-            className="fixed inset-0 z-[72] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
-            onClick={() => setInspectingLab(null)}
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              onClick={(e) => e.stopPropagation()}
-              className="max-w-2xl w-full"
+        {inspectingLab && (() => {
+          const meta = getStructuredMeta(inspectingLab);
+          return (
+            <div
+              className="fixed inset-0 z-[72] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+              onClick={() => setInspectingLab(null)}
             >
-              <ElectricBorder color="#00F0FF" speed={1.1} chaos={0.1} borderRadius={16}>
-                <div className="bg-[#0B132B] border border-cyan-500/40 rounded-2xl p-6 shadow-2xl font-mono text-slate-200 max-h-[88vh] overflow-y-auto">
-                  <div className="flex items-start justify-between gap-4 border-b border-cyan-500/20 pb-4 mb-5">
-                    <div>
-                      <div className="flex items-center gap-2 text-[11px] text-cyan-400 mb-1">
-                        <ShieldCheck className="w-4 h-4" />
-                        <span>LAB_BRIEFING // {inspectingLab.slug}</span>
-                      </div>
-                      <h3 className="text-lg sm:text-xl font-bold text-white">
-                        {inspectingLab.title}
-                      </h3>
-                      <p className="text-xs text-emerald-400 mt-1">
-                        {inspectingLab.environment}
-                      </p>
+              <motion.div
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                onClick={(e) => e.stopPropagation()}
+                className="max-w-3xl w-full bg-[#0D1728] border border-slate-700 rounded-2xl p-6 shadow-2xl text-[#F8FAFC] max-h-[90vh] overflow-y-auto"
+              >
+                <div className="flex items-start justify-between gap-4 border-b border-slate-800 pb-4 mb-5">
+                  <div>
+                    <div className="flex items-center gap-2 text-xs font-mono text-[#22D3EE] mb-1">
+                      <FlaskConical className="w-4 h-4" />
+                      <span>{inspectingLab.category} · /{inspectingLab.slug}</span>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setInspectingLab(null)}
-                      className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
-                    >
-                      <X className="w-5 h-5" />
-                    </button>
+                    <h3 className="text-xl font-bold text-[#F8FAFC]">
+                      {inspectingLab.title}
+                    </h3>
+                    <p className="text-xs font-mono text-[#A3E635] mt-1">
+                      Environment: {inspectingLab.environment}
+                    </p>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => setInspectingLab(null)}
+                    aria-label="Close lab write-up"
+                    className="p-1.5 rounded-lg text-[#94A3B8] hover:text-white hover:bg-slate-800 cursor-pointer"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
 
-                  <div className="space-y-4 text-xs">
-                    <div>
-                      <span className="text-slate-400 uppercase tracking-wider block mb-1">
-                        Mission Objective
-                      </span>
-                      <p className="font-sans text-sm text-slate-200 bg-slate-950/80 p-3 rounded-lg border border-slate-800 leading-relaxed">
+                <div className="space-y-5 text-sm">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="p-4 rounded-xl bg-[#111F33] border border-slate-800">
+                      <h4 className="text-xs font-mono uppercase tracking-wider text-[#A3E635] mb-1.5">
+                        Objective
+                      </h4>
+                      <p className="text-slate-200 leading-relaxed text-xs sm:text-sm">
                         {inspectingLab.objective}
                       </p>
                     </div>
-
-                    <div>
-                      <span className="text-slate-400 uppercase tracking-wider block mb-1">
-                        Kali Linux Execution Sequence
-                      </span>
-                      <div className="space-y-2">
-                        {inspectingLab.commands.map((cmd) => (
-                          <div
-                            key={cmd}
-                            className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-emerald-300"
-                          >
-                            <code className="truncate">$ {cmd}</code>
-                            <button
-                              type="button"
-                              onClick={() => handleCopyCommand(cmd)}
-                              className="shrink-0 p-1 text-slate-400 hover:text-cyan-300 cursor-pointer"
-                              title="Copy command"
-                            >
-                              {copiedCmd === cmd ? (
-                                <Check className="w-3.5 h-3.5 text-emerald-400" />
-                              ) : (
-                                <Copy className="w-3.5 h-3.5" />
-                              )}
-                            </button>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div>
-                      <span className="text-slate-400 uppercase tracking-wider block mb-1">
-                        Findings & Security Remediation
-                      </span>
-                      <p className="font-sans text-sm text-slate-200 bg-slate-950/80 p-3 rounded-lg border border-emerald-500/30 leading-relaxed">
-                        {inspectingLab.findings}
+                    <div className="p-4 rounded-xl bg-[#111F33] border border-slate-800">
+                      <h4 className="text-xs font-mono uppercase tracking-wider text-[#22D3EE] mb-1.5">
+                        Tools & Environment
+                      </h4>
+                      <p className="text-slate-200 text-xs sm:text-sm mb-2">
+                        {inspectingLab.environment}
+                      </p>
+                      <p className="font-mono text-xs text-[#A3E635]">
+                        {inspectingLab.tools.join(' · ')}
                       </p>
                     </div>
                   </div>
 
-                  <div className="mt-6 pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
-                    <span className="text-[11px] text-slate-500">
-                      Tip: Type <code className="text-cyan-300">sudo lab {inspectingLab.slug}</code> in Terminal
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleInterpretInTerminal(inspectingLab)}
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-xs cursor-pointer"
-                    >
-                      <TerminalIcon className="w-4 h-4" />
-                      <span>Interpret in Kali Terminal</span>
-                    </button>
+                  <div className="p-4 rounded-xl bg-[#111F33] border border-slate-800">
+                    <h4 className="text-xs font-mono uppercase tracking-wider text-[#22D3EE] mb-1.5">
+                      Methodology
+                    </h4>
+                    <p className="text-slate-200 leading-relaxed whitespace-pre-line text-xs sm:text-sm">
+                      {meta.methodology}
+                    </p>
+                  </div>
+
+                  <div>
+                    <h4 className="text-xs font-mono uppercase tracking-wider text-[#94A3B8] mb-2">
+                      Executed Commands
+                    </h4>
+                    <div className="space-y-2">
+                      {inspectingLab.commands.map((cmd) => (
+                        <div
+                          key={cmd}
+                          className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg bg-[#080E19] border border-slate-800 font-mono text-xs text-[#A3E635]"
+                        >
+                          <code className="truncate">$ {cmd}</code>
+                          <button
+                            type="button"
+                            onClick={() => handleCopyCommand(cmd)}
+                            className="shrink-0 p-1 text-[#94A3B8] hover:text-white cursor-pointer"
+                            title="Copy command"
+                          >
+                            {copiedCmd === cmd ? (
+                              <Check className="w-3.5 h-3.5 text-[#A3E635]" />
+                            ) : (
+                              <Copy className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="p-4 rounded-xl bg-[#111F33] border border-slate-800">
+                      <h4 className="text-xs font-mono uppercase tracking-wider text-[#A3E635] mb-1.5">
+                        Findings
+                      </h4>
+                      <p className="text-slate-200 leading-relaxed text-xs sm:text-sm">
+                        {inspectingLab.findings}
+                      </p>
+                    </div>
+
+                    <div className="p-4 rounded-xl bg-[#111F33] border border-[#A3E635]/30">
+                      <h4 className="text-xs font-mono uppercase tracking-wider text-[#A3E635] mb-1.5 flex items-center gap-1.5">
+                        <ShieldCheck className="w-3.5 h-3.5" />
+                        <span>Remediation</span>
+                      </h4>
+                      <p className="text-slate-200 leading-relaxed text-xs sm:text-sm">
+                        {meta.remediation}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Lab Evidence / Output Snapshot */}
+                  <div className="rounded-xl bg-[#080E19] border border-slate-800 overflow-hidden">
+                    <div className="px-4 py-2 bg-[#111F33] border-b border-slate-800 text-[11px] font-mono text-[#94A3B8] flex items-center justify-between">
+                      <span>Lab Snapshot / Captured Console Evidence</span>
+                      <span className="text-[#22D3EE]">verified-log</span>
+                    </div>
+                    <div className="p-4 font-mono text-xs space-y-1 text-slate-300">
+                      {meta.snapshotOutput.map((line, i) => (
+                        <div key={i} className={line.startsWith('[!') ? 'text-amber-300' : line.startsWith('[OK]') ? 'text-[#A3E635]' : ''}>
+                          {line}
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
-              </ElectricBorder>
-            </motion.div>
-          </div>
-        )}
+
+                <div className="mt-6 pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                  <span className="text-xs font-mono text-[#94A3B8]">
+                    Run interactively with <code className="text-[#22D3EE]">sudo lab {inspectingLab.slug}</code>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleInterpretInTerminal(inspectingLab)}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#A3E635] hover:bg-[#84CC16] text-[#080E19] font-semibold text-xs cursor-pointer"
+                  >
+                    <TerminalIcon className="w-4 h-4" />
+                    <span>Run in Terminal</span>
+                  </button>
+                </div>
+              </motion.div>
+            </div>
+          );
+        })()}
       </AnimatePresence>
 
       {/* Admin Lab Editor Modal */}

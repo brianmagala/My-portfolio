@@ -217,20 +217,19 @@ export const VisitorIntelBadge: React.FC = () => {
   return (
     <div
       id="visitor-intel-badge"
-      title="Live visitor telemetry synced from Cloud Firestore"
-      className="px-3 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800/90 text-[11px] font-mono text-slate-400 flex items-center gap-2 select-none"
+      title="Visitor count synced from Cloud Firestore"
+      className="px-3 py-1.5 rounded-lg bg-[#111F33] border border-slate-800 text-[11px] font-mono text-[#94A3B8] flex items-center gap-2 select-none"
     >
-      <Activity className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-      <span className="text-slate-500">Visitor Intel:</span>
-      <span className="text-emerald-400 font-semibold tabular-nums">
+      <Activity className="w-3.5 h-3.5 text-[#22D3EE] shrink-0" />
+      <span className="text-[#A3E635] font-semibold tabular-nums">
         {formattedActive}
       </span>
-      <span className="text-slate-500">active</span>
+      <span>active</span>
       <span className="text-slate-700">|</span>
-      <span className="text-cyan-300 font-semibold tabular-nums">
+      <span className="text-[#F8FAFC] font-semibold tabular-nums">
         {formattedTotal}
       </span>
-      <span className="text-slate-500">total</span>
+      <span>visits</span>
     </div>
   );
 };

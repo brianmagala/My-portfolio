@@ -1,48 +1,47 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Terminal as TerminalIcon, 
-  Menu, 
-  X, 
-  FileText, 
-  Send, 
-  ShieldCheck, 
-  ChevronRight,
-  Camera,
-  Volume2,
-  VolumeX,
+import {
+  Menu,
+  X,
+  Github,
+  Linkedin,
   Lock,
   LogOut,
-  SlidersHorizontal
+  SlidersHorizontal,
+  Camera,
+  FileText,
+  ChevronRight,
 } from 'lucide-react';
-import { DEVELOPER_INFO } from '../data/portfolioData';
-import { useProfilePicture } from '../context/ProfilePictureContext';
 import { useAuth } from '../context/AuthContext';
 import { useSiteConfig } from '../context/SiteConfigContext';
-import { cyberAudio } from '../utils/cyberAudio';
+import { useProfilePicture } from '../context/ProfilePictureContext';
 
 interface NavbarProps {
   onOpenResume: () => void;
 }
 
+const NAV_ITEMS = [
+  { name: 'Home', href: '#home' },
+  { name: 'About', href: '#about' },
+  { name: 'Skills', href: '#skills' },
+  { name: 'Journey', href: '#journey' },
+  { name: 'Projects', href: '#projects' },
+  { name: 'Certifications', href: '#certificates' },
+];
+
 export const Navbar: React.FC<NavbarProps> = ({ onOpenResume }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
-  const [sfxEnabled, setSfxEnabled] = useState(() => cyberAudio.isEnabled());
-  const { avatarUrl, isFullFit, openUploadModal } = useProfilePicture();
   const { isAdmin, isSigningIn, authError, clearAuthError, signInAsAdmin, signOutAdmin, openAdminPanel } = useAuth();
+  const { openUploadModal } = useProfilePicture();
   const { siteConfig } = useSiteConfig();
 
   useEffect(() => {
-    return cyberAudio.subscribe(setSfxEnabled);
-  }, []);
-
-  useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      setIsScrolled(window.scrollY > 16);
 
-      const sections = ['home', 'about', 'skills', 'journey', 'projects', 'labs', 'defense-grid', 'terminal', 'certificates', 'contact'];
-      const scrollPos = window.scrollY + 200;
+      const sections = ['home', 'dashboard', 'about', 'skills', 'journey', 'platforms', 'projects', 'labs', 'terminal', 'certificates', 'contact'];
+      const scrollPos = window.scrollY + 180;
 
       for (const section of sections) {
         const el = document.getElementById(section);
@@ -50,118 +49,121 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResume }) => {
           const top = el.offsetTop;
           const height = el.offsetHeight;
           if (scrollPos >= top && scrollPos < top + height) {
-            setActiveSection(section);
+            // Map sub-sections cleanly to primary nav links
+            if (section === 'dashboard') setActiveSection('home');
+            else if (section === 'platforms') setActiveSection('journey');
+            else if (section === 'labs') setActiveSection('projects');
+            else setActiveSection(section);
             break;
           }
         }
       }
     };
 
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
-
-  const navLinks = [
-    { name: 'About', href: '#about' },
-    { name: 'Skills', href: '#skills' },
-    { name: 'Journey', href: '#journey' },
-    { name: 'Projects', href: '#projects' },
-    ...(siteConfig.showLabsSection ? [{ name: 'Labs', href: '#labs' }] : []),
-    { name: 'Terminal', href: '#terminal' },
-    { name: 'Certs', href: '#certificates' },
-    { name: 'Contact', href: '#contact' },
-  ];
 
   return (
     <header
       id="main-navbar"
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled
-          ? 'bg-[#0B0F17]/90 backdrop-blur-md border-b border-cyan-500/20 shadow-lg shadow-black/40 py-3'
-          : 'bg-transparent py-5'
+          ? 'bg-[#080E19]/92 backdrop-blur-md border-b border-slate-800/90 shadow-lg shadow-black/30 py-3'
+          : 'bg-[#080E19]/75 backdrop-blur-sm border-b border-slate-800/40 py-3.5'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-        {/* Logo / Monogram */}
-        <div className="flex items-center gap-3">
-          <button 
-            type="button"
-            onClick={() => {
-              if (isAdmin) {
-                openUploadModal();
-              } else {
-                window.location.hash = '#home';
-              }
-            }}
-            id="nav-logo"
-            title={isAdmin ? 'Admin: Click to change or upload profile photo' : DEVELOPER_INFO.name}
-            className="group relative flex items-center gap-3 focus:outline-none cursor-pointer text-left"
-          >
-            <div className="relative w-10 h-10 rounded-lg bg-slate-900 border border-cyan-500/40 overflow-hidden flex items-center justify-center font-mono font-bold text-cyan-400 group-hover:border-cyan-400 group-hover:shadow-[0_0_15px_rgba(0,240,255,0.4)] transition-all">
-              <img 
-                src={avatarUrl} 
-                alt={DEVELOPER_INFO.shortName} 
-                referrerPolicy="no-referrer"
-                className={`w-full h-full ${isFullFit ? 'object-contain' : 'object-cover object-[center_20%]'} group-hover:scale-110 transition-transform duration-300`}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        {/* Left: Personal Brand Logo + BRIAN MAGALA + CYBERSECURITY PORTFOLIO */}
+        <a
+          href="#home"
+          id="nav-logo"
+          className="flex items-center gap-3 shrink-0 group focus:outline-none"
+        >
+          <div className="w-9 h-9 rounded-lg bg-[#111F33] border border-[#A3E635]/40 flex items-center justify-center group-hover:border-[#A3E635] transition-colors shrink-0">
+            <svg
+              viewBox="0 0 24 24"
+              className="w-5 h-5"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M12 2.5L4 6V11.8C4 16.8 7.4 21.1 12 22.5C16.6 21.1 20 16.8 20 11.8V6L12 2.5Z"
+                stroke="#A3E635"
+                strokeWidth="1.8"
+                strokeLinejoin="round"
               />
-              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-400 rounded-full border-2 border-[#0B0F17] animate-pulse z-10" />
-              {isAdmin && (
-                <div className="absolute inset-0 bg-cyan-950/60 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                  <Camera className="w-4 h-4 text-cyan-300" />
-                </div>
-              )}
-            </div>
-            <div className="flex flex-col whitespace-nowrap">
-              <span className="font-mono text-sm font-semibold tracking-wider text-slate-100 group-hover:text-cyan-400 transition-colors">
-                SEMAKULA BRIAN
-              </span>
-              <span className="text-[10px] text-slate-400 tracking-widest uppercase font-mono flex items-center gap-1">
-                <ShieldCheck className="w-3 h-3 text-emerald-400 inline" />
-                {isAdmin ? 'ADMIN MODE' : 'SEC-OPS ACTIVE'}
-              </span>
-            </div>
-          </button>
-        </div>
+              <path
+                d="M9.5 11.5L11.2 13.2L15 9.4"
+                stroke="#22D3EE"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </div>
+          <div className="flex flex-col leading-tight whitespace-nowrap">
+            <span className="text-sm font-bold tracking-wider text-[#F8FAFC] group-hover:text-[#A3E635] transition-colors">
+              BRIAN MAGALA
+            </span>
+            <span className="text-[10px] font-mono tracking-[0.16em] text-[#94A3B8] uppercase">
+              CYBERSECURITY PORTFOLIO
+            </span>
+          </div>
+        </a>
 
-        {/* Desktop Navigation */}
-        <nav id="desktop-nav" className="hidden md:flex items-center gap-0.5 lg:gap-1">
-          {navLinks.map((link) => {
-            const isActive = activeSection === link.href.substring(1);
+        {/* Center: Desktop Navigation Links */}
+        <nav id="desktop-nav" aria-label="Primary navigation" className="hidden lg:flex items-center gap-1">
+          {NAV_ITEMS.map((link) => {
+            const target = link.href.slice(1);
+            const isActive = activeSection === target;
             return (
               <a
                 key={link.name}
                 href={link.href}
                 id={`nav-link-${link.name.toLowerCase()}`}
-                className={`px-2 lg:px-3 py-1.5 rounded-md text-sm font-mono transition-all relative ${
+                className={`relative px-3.5 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
                   isActive
-                    ? 'text-cyan-400 font-semibold bg-cyan-950/30 border border-cyan-500/30'
-                    : 'text-slate-300 hover:text-cyan-300 hover:bg-slate-800/40'
+                    ? 'text-[#A3E635]'
+                    : 'text-[#94A3B8] hover:text-[#F8FAFC]'
                 }`}
               >
-                <span className="text-cyan-500/60 mr-1 text-xs">#</span>
                 {link.name}
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-0.5 left-3.5 right-3.5 h-[2px] rounded-full bg-[#A3E635]"
+                  />
+                )}
               </a>
             );
           })}
         </nav>
 
-        {/* Action Buttons */}
-        <div className="hidden sm:flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => cyberAudio.toggle()}
-            data-sfx-silent="true"
-            id="nav-sfx-toggle"
-            aria-label={sfxEnabled ? 'Mute cyber sound effects' : 'Enable cyber sound effects'}
-            title={sfxEnabled ? 'Cyber SFX: ON (Click to mute)' : 'Cyber SFX: MUTED (Click to enable)'}
-            className={`p-2 rounded-md border transition-all cursor-pointer ${
-              sfxEnabled
-                ? 'text-cyan-400 border-cyan-500/40 bg-cyan-950/40 hover:bg-cyan-900/60 hover:border-cyan-400'
-                : 'text-slate-500 border-slate-700 bg-slate-900/60 hover:text-slate-300 hover:border-slate-600'
-            }`}
+        {/* Right: Contact CTA + LinkedIn & GitHub + Admin (only subtle icon when logged out, controls when admin) */}
+        <div className="hidden md:flex items-center gap-2.5 shrink-0">
+          <a
+            href={siteConfig.githubUrl}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Brian Magala GitHub Profile"
+            title="GitHub"
+            className="p-2 rounded-lg text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#111F33] border border-transparent hover:border-slate-700 transition-colors"
           >
-            {sfxEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
-          </button>
+            <Github className="w-4 h-4" />
+          </a>
+
+          <a
+            href={siteConfig.linkedinUrl}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Brian Magala LinkedIn Profile"
+            title="LinkedIn"
+            className="p-2 rounded-lg text-[#94A3B8] hover:text-[#22D3EE] hover:bg-[#111F33] border border-transparent hover:border-slate-700 transition-colors"
+          >
+            <Linkedin className="w-4 h-4" />
+          </a>
 
           {isAdmin ? (
             <>
@@ -169,29 +171,29 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResume }) => {
                 type="button"
                 onClick={() => openAdminPanel('overview')}
                 id="nav-admin-console-btn"
-                className="flex items-center gap-1.5 px-3 py-2 rounded-md text-xs font-mono font-bold text-slate-950 bg-emerald-400 hover:bg-emerald-300 shadow-[0_0_15px_rgba(16,185,129,0.3)] transition-all cursor-pointer"
-                title="Open Admin Command Center (Ctrl+Shift+A)"
+                title="Open Admin Console (Ctrl+Shift+A)"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-[#22D3EE] bg-[#111F33] border border-[#22D3EE]/40 hover:border-[#22D3EE] transition-colors cursor-pointer whitespace-nowrap"
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" />
-                <span className="hidden lg:inline">Admin Console</span>
+                <span>Admin</span>
               </button>
               <button
+                type="button"
                 onClick={openUploadModal}
                 id="nav-upload-photo-btn"
-                className="flex items-center gap-1.5 px-3 py-2 rounded-md text-xs font-mono font-medium text-cyan-300 border border-cyan-500/40 bg-cyan-950/50 hover:bg-cyan-900/70 hover:border-cyan-400 transition-all cursor-pointer"
-                title="Admin: Upload or Change Profile Photo"
+                title="Change Profile Photo"
+                className="p-2 rounded-lg text-[#94A3B8] hover:text-[#A3E635] bg-[#111F33] border border-slate-700 hover:border-[#A3E635]/50 transition-colors cursor-pointer"
               >
-                <Camera className="w-3.5 h-3.5 text-cyan-400" />
-                <span className="hidden xl:inline">Photo</span>
+                <Camera className="w-4 h-4" />
               </button>
               <button
                 type="button"
                 onClick={() => void signOutAdmin()}
                 id="nav-admin-logout-btn"
                 title="Sign out of Admin mode"
-                className="p-2 rounded-md text-xs font-mono font-medium text-emerald-300 border border-emerald-500/40 bg-emerald-950/40 hover:bg-emerald-900/60 transition-all cursor-pointer"
+                className="p-2 rounded-lg text-[#94A3B8] hover:text-rose-400 bg-[#111F33] border border-slate-700 transition-colors cursor-pointer"
               >
-                <LogOut className="w-3.5 h-3.5 text-emerald-400" />
+                <LogOut className="w-4 h-4" />
               </button>
             </>
           ) : (
@@ -200,85 +202,126 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResume }) => {
               disabled={isSigningIn}
               onClick={() => void signInAsAdmin()}
               id="nav-admin-login-btn"
-              title="Main Admin Sign In (Brian Magala)"
-              className="p-2 rounded-md text-xs font-mono text-slate-400 border border-slate-700 bg-slate-900/60 hover:text-cyan-400 hover:border-cyan-500/40 transition-all cursor-pointer disabled:opacity-50"
+              aria-label="Admin Sign In"
+              title="Owner Sign In"
+              className="p-2 rounded-lg text-slate-500 hover:text-[#A3E635] hover:bg-[#111F33] transition-colors cursor-pointer disabled:opacity-50"
             >
               <Lock className="w-3.5 h-3.5" />
             </button>
           )}
 
-          <button
-            onClick={onOpenResume}
-            id="nav-resume-btn"
-            className="flex items-center gap-2 px-3.5 py-2 rounded-md text-xs font-mono font-medium text-slate-200 border border-slate-700 bg-slate-900/60 hover:bg-slate-800 hover:border-cyan-500/50 hover:text-cyan-400 transition-all cursor-pointer"
-          >
-            <FileText className="w-3.5 h-3.5 text-cyan-400" />
-            <span>Resume</span>
-          </button>
-
           <a
             href="#contact"
             id="nav-contact-btn"
-            className="flex items-center gap-1.5 px-4 py-2 rounded-md text-xs font-mono font-semibold whitespace-nowrap text-slate-950 bg-cyan-400 hover:bg-cyan-300 hover:shadow-[0_0_20px_rgba(0,240,255,0.4)] transition-all cursor-pointer"
+            className="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap bg-[#A3E635] text-[#080E19] hover:bg-[#84CC16] transition-colors shadow-sm"
           >
-            <Send className="w-3.5 h-3.5" />
-            <span>Contact Me</span>
+            Contact
           </a>
         </div>
 
-        {/* Mobile Menu Button */}
+        {/* Mobile Hamburger Toggle */}
         <button
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          type="button"
+          onClick={() => setMobileMenuOpen((prev) => !prev)}
           id="mobile-menu-toggle"
-          aria-label="Toggle navigation menu"
-          className="md:hidden p-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 hover:text-cyan-400 hover:border-cyan-500/50 transition-colors"
+          aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={mobileMenuOpen}
+          className="lg:hidden p-2.5 rounded-lg bg-[#111F33] border border-slate-700 text-[#F8FAFC] hover:text-[#A3E635] hover:border-[#A3E635]/50 transition-colors cursor-pointer"
         >
-          {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
       </div>
 
-      {/* Mobile Drawer Menu */}
+      {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
         <div
           id="mobile-nav-drawer"
-          className="md:hidden bg-[#0B0F17]/95 backdrop-blur-xl border-b border-cyan-500/20 px-6 py-6 shadow-2xl animate-in slide-in-from-top duration-200"
+          className="lg:hidden bg-[#080E19]/98 backdrop-blur-xl border-t border-slate-800 px-5 py-5 shadow-2xl"
         >
-          <div className="flex flex-col gap-3">
-            {navLinks.map((link) => (
+          <nav aria-label="Mobile navigation" className="flex flex-col space-y-1">
+            {NAV_ITEMS.map((link) => {
+              const isActive = activeSection === link.href.slice(1);
+              return (
+                <a
+                  key={link.name}
+                  href={link.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`flex items-center justify-between py-3 px-3 rounded-lg text-sm font-medium transition-colors ${
+                    isActive
+                      ? 'bg-[#111F33] text-[#A3E635] border border-[#A3E635]/30'
+                      : 'text-[#F8FAFC] hover:bg-[#111F33]'
+                  }`}
+                >
+                  <span>{link.name}</span>
+                  <ChevronRight className="w-4 h-4 text-[#94A3B8]" />
+                </a>
+              );
+            })}
+            {siteConfig.showLabsSection && (
               <a
-                key={link.name}
-                href={link.href}
+                href="#labs"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-between py-2 text-base font-mono text-slate-200 hover:text-cyan-400 border-b border-slate-800/60"
+                className="flex items-center justify-between py-3 px-3 rounded-lg text-sm font-medium text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#111F33]"
               >
-                <span>
-                  <span className="text-cyan-500 mr-2">#</span>
-                  {link.name}
-                </span>
-                <ChevronRight className="w-4 h-4 text-slate-600" />
+                <span>Security Labs</span>
+                <ChevronRight className="w-4 h-4 text-[#94A3B8]" />
               </a>
-            ))}
+            )}
+            <a
+              href="#terminal"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center justify-between py-3 px-3 rounded-lg text-sm font-medium text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#111F33]"
+            >
+              <span>Terminal</span>
+              <ChevronRight className="w-4 h-4 text-[#94A3B8]" />
+            </a>
+          </nav>
 
-            <div className="pt-4 flex flex-col gap-2.5">
-              <button
-                type="button"
-                onClick={() => cyberAudio.toggle()}
-                data-sfx-silent="true"
-                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg border border-slate-700 bg-slate-900 text-slate-200 font-mono text-sm"
+          <div className="mt-4 pt-4 border-t border-slate-800 space-y-2.5">
+            <div className="grid grid-cols-2 gap-2.5">
+              <a
+                href={siteConfig.githubUrl}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg bg-[#111F33] border border-slate-700 text-xs font-medium text-[#F8FAFC]"
               >
-                {sfxEnabled ? (
-                  <>
-                    <Volume2 className="w-4 h-4 text-cyan-400" />
-                    <span>Cyber SFX: Enabled</span>
-                  </>
-                ) : (
-                  <>
-                    <VolumeX className="w-4 h-4 text-slate-500" />
-                    <span>Cyber SFX: Muted</span>
-                  </>
-                )}
-              </button>
+                <Github className="w-4 h-4" />
+                <span>GitHub</span>
+              </a>
+              <a
+                href={siteConfig.linkedinUrl}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg bg-[#111F33] border border-slate-700 text-xs font-medium text-[#22D3EE]"
+              >
+                <Linkedin className="w-4 h-4" />
+                <span>LinkedIn</span>
+              </a>
+            </div>
 
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onOpenResume();
+              }}
+              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg bg-[#111F33] border border-slate-700 text-sm font-medium text-[#F8FAFC] cursor-pointer"
+            >
+              <FileText className="w-4 h-4 text-[#22D3EE]" />
+              <span>View CV / Resume</span>
+            </button>
+
+            <a
+              href="#contact"
+              onClick={() => setMobileMenuOpen(false)}
+              className="w-full flex items-center justify-center py-3 rounded-lg bg-[#A3E635] text-[#080E19] text-sm font-semibold"
+            >
+              Contact Me
+            </a>
+
+            <div className="pt-1 flex items-center justify-between">
               <button
                 type="button"
                 onClick={() => {
@@ -289,76 +332,33 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResume }) => {
                     void signInAsAdmin();
                   }
                 }}
-                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg border border-slate-700 bg-slate-900 text-slate-200 font-mono text-sm"
+                className="text-xs font-mono text-[#94A3B8] hover:text-[#A3E635] flex items-center gap-1.5 py-2 cursor-pointer"
               >
-                {isAdmin ? (
-                  <>
-                    <LogOut className="w-4 h-4 text-emerald-400" />
-                    <span>Sign Out (Admin Active)</span>
-                  </>
-                ) : (
-                  <>
-                    <Lock className="w-4 h-4 text-cyan-400" />
-                    <span>Admin Sign In</span>
-                  </>
-                )}
+                {isAdmin ? <LogOut className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
+                <span>{isAdmin ? 'Sign out Admin' : 'Owner Sign In'}</span>
               </button>
 
               {isAdmin && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileMenuOpen(false);
-                      openAdminPanel('overview');
-                    }}
-                    className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg bg-emerald-400 text-slate-950 font-mono text-sm font-bold"
-                  >
-                    <SlidersHorizontal className="w-4 h-4" />
-                    <span>Open Admin Console</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileMenuOpen(false);
-                      openUploadModal();
-                    }}
-                    className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg border border-cyan-500/40 bg-cyan-950/40 text-cyan-300 font-mono text-sm"
-                  >
-                    <Camera className="w-4 h-4 text-cyan-400" />
-                    <span>Change Profile Photo</span>
-                  </button>
-                </>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    openAdminPanel('overview');
+                  }}
+                  className="text-xs font-mono text-[#22D3EE] hover:underline py-2 cursor-pointer"
+                >
+                  Open Admin Console
+                </button>
               )}
-
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onOpenResume();
-                }}
-                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg border border-slate-700 bg-slate-900 text-slate-200 font-mono text-sm"
-              >
-                <FileText className="w-4 h-4 text-cyan-400" />
-                <span>View / Download Resume</span>
-              </button>
-
-              <a
-                href="#contact"
-                onClick={() => setMobileMenuOpen(false)}
-                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg bg-cyan-400 text-slate-950 font-mono text-sm font-semibold"
-              >
-                <Send className="w-4 h-4" />
-                <span>Contact Brian</span>
-              </a>
             </div>
           </div>
         </div>
       )}
 
-      {/* Admin Auth Denial Banner */}
+      {/* Admin Auth Error */}
       {authError && (
         <div className="max-w-xl mx-auto mt-2 px-4">
-          <div className="rounded-lg bg-rose-950/95 border border-rose-500/50 px-4 py-2.5 text-xs font-mono text-rose-200 flex items-center justify-between gap-3 shadow-xl">
+          <div className="rounded-lg bg-rose-950/95 border border-rose-500/40 px-4 py-2.5 text-xs font-mono text-rose-200 flex items-center justify-between gap-3 shadow-xl">
             <span>{authError}</span>
             <button
               type="button"

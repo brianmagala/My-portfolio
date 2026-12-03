@@ -14,10 +14,10 @@ export const ScrollProgressBar: React.FC = () => {
   return (
     <div
       aria-hidden="true"
-      className="fixed top-0 left-0 right-0 h-[3px] z-[60] pointer-events-none bg-transparent"
+      className="fixed top-0 left-0 right-0 h-[2.5px] z-[60] pointer-events-none bg-transparent"
     >
       <motion.div
-        className="h-full w-full origin-left bg-gradient-to-r from-cyan-500 via-cyan-400 to-teal-300 shadow-[0_0_10px_rgba(0,240,255,0.8)]"
+        className="h-full w-full origin-left bg-gradient-to-r from-[#84CC16] via-[#A3E635] to-[#22D3EE]"
         style={{ scaleX: shouldReduceMotion ? scrollYProgress : smoothProgress }}
       />
     </div>

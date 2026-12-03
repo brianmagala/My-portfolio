@@ -3,24 +3,35 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   Award,
   ExternalLink,
-  Lock,
   Plus,
   Search,
   ShieldCheck,
   Sparkles,
+  Target,
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCertificates } from '../context/CertificatesContext';
 import { CertificateItem } from '../types';
-import { CertificateCardFrame } from './CertificateCardFrame';
+import {
+  CertificateCardFrame,
+  buildCertificateColorVars,
+} from './CertificateCardFrame';
 import { CertificateAdminStudio } from './CertificateAdminStudio';
 import { ElectricBorder } from './ElectricBorder';
 
-const CORE_ISSUERS = ['HackTheBox', 'PortSwigger', 'TryHackMe', 'HackVerse'] as const;
+const CORE_ISSUERS = ['TryHackMe', 'PortSwigger', 'Hack The Box', 'HackVerse'] as const;
 
 function normalizeIssuerKey(raw: string): string {
   return raw.toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+function isEarnedCertificate(cert: CertificateItem): boolean {
+  const combined = `${cert.title} ${cert.issuedDate} ${cert.notes}`.toLowerCase();
+  if (combined.includes('planned') || combined.includes('not earned yet')) {
+    return false;
+  }
+  return Boolean(cert.credentialId.trim() || cert.imageDataUrl.trim());
 }
 
 export const CertificatesSection: React.FC = () => {
@@ -57,9 +68,7 @@ export const CertificatesSection: React.FC = () => {
       { label: 'All', count: certificates.length },
       ...ordered.map((label) => {
         const key = normalizeIssuerKey(label);
-        const count = certificates.filter(
-          (c) => normalizeIssuerKey(c.issuer) === key
-        ).length;
+        const count = certificates.filter((c) => normalizeIssuerKey(c.issuer) === key).length;
         return { label, count };
       }),
     ];
@@ -70,10 +79,7 @@ export const CertificatesSection: React.FC = () => {
     const selectedKey = normalizeIssuerKey(selectedIssuer);
 
     return certificates.filter((cert) => {
-      if (
-        selectedIssuer !== 'All' &&
-        normalizeIssuerKey(cert.issuer) !== selectedKey
-      ) {
+      if (selectedIssuer !== 'All' && normalizeIssuerKey(cert.issuer) !== selectedKey) {
         return false;
       }
       if (!q) return true;
@@ -86,15 +92,22 @@ export const CertificatesSection: React.FC = () => {
     });
   }, [certificates, searchQuery, selectedIssuer]);
 
+  const earnedList = useMemo(
+    () => filteredCertificates.filter(isEarnedCertificate),
+    [filteredCertificates]
+  );
+  const plannedList = useMemo(
+    () => filteredCertificates.filter((c) => !isEarnedCertificate(c)),
+    [filteredCertificates]
+  );
+
   const handleToggleIssuer = (issuerLabel: string) => {
     if (issuerLabel === 'All') {
       setSelectedIssuer('All');
       return;
     }
     setSelectedIssuer((prev) =>
-      normalizeIssuerKey(prev) === normalizeIssuerKey(issuerLabel)
-        ? 'All'
-        : issuerLabel
+      normalizeIssuerKey(prev) === normalizeIssuerKey(issuerLabel) ? 'All' : issuerLabel
     );
   };
 
@@ -109,35 +122,62 @@ export const CertificatesSection: React.FC = () => {
     if (inspectingCert?.id === id) setInspectingCert(null);
   };
 
+  const renderGrid = (items: CertificateItem[]) => (
+    <motion.div layout className="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <AnimatePresence mode="popLayout">
+        {items.map((cert) => (
+          <motion.div
+            key={cert.id}
+            layout
+            initial={{ opacity: 0, scale: 0.97, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97, y: -8 }}
+            transition={{ duration: 0.25 }}
+            className="h-full"
+          >
+            <CertificateCardFrame
+              certificate={cert}
+              isAdmin={isAdmin}
+              confirmDeleteId={confirmDeleteId}
+              onInspect={(c) => setInspectingCert(c)}
+              onEdit={handleOpenEdit}
+              onRequestDelete={(id) => setConfirmDeleteId(id)}
+              onConfirmDelete={(id) => void handleConfirmDelete(id)}
+              onCancelDelete={() => setConfirmDeleteId(null)}
+            />
+          </motion.div>
+        ))}
+      </AnimatePresence>
+    </motion.div>
+  );
+
   return (
     <section
       id="certificates"
-      className="py-24 relative bg-[#080D16] border-y border-emerald-500/20 cyber-dots"
+      className="fx-section py-20 sm:py-24 bg-[#0D1728]/55 border-y border-slate-800/80"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-50px' }}
-          transition={{ duration: 0.5 }}
-          className="flex flex-col items-center text-center mb-10"
+          transition={{ duration: 0.45 }}
+          className="max-w-2xl mb-10"
         >
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-950/40 border border-amber-400/40 text-xs font-mono text-amber-300 mb-3">
-            <Award className="w-3.5 h-3.5 text-amber-300" />
-            <span>04B // VERIFIED_CERTIFICATES & LIVE PROGRESS</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight mb-4">
-            Certifications &{' '}
-            <span className="text-amber-300">Active Credentials</span>
+          <span className="text-xs font-mono uppercase tracking-[0.18em] text-[#A3E635]">
+            Certifications & Learning Goals
+          </span>
+          <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-[#F8FAFC] tracking-tight">
+            Earned Credentials & Planned Objectives
           </h2>
-          <p className="text-slate-400 max-w-2xl text-base">
-            Uploaded credentials from HackTheBox, PortSwigger, TryHackMe, HackVerse, and more — featuring real-time progress notes and custom cyber-screen telemetry.
+          <p className="mt-3 text-base text-[#94A3B8]">
+            Clearly separating completed, verifiable certificates from active and upcoming roadmap targets—never claiming unattained credentials.
           </p>
         </motion.div>
 
-        {/* Filter Bar + Admin Studio Button */}
-        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 mb-4">
+        {/* Filter Bar + Admin Studio Toggle */}
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 mb-6">
           <div
             role="group"
             aria-label="Filter certificates by issuer"
@@ -155,18 +195,16 @@ export const CertificatesSection: React.FC = () => {
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => handleToggleIssuer(label)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                     isSelected
-                      ? 'bg-amber-400/20 text-amber-200 border border-amber-400/70 shadow-[0_0_14px_rgba(250,204,21,0.25)] font-semibold'
-                      : 'bg-slate-900/80 text-slate-400 border border-slate-800 hover:text-slate-200 hover:border-slate-700'
+                      ? 'bg-[#A3E635] text-[#080E19] font-semibold'
+                      : 'bg-[#111F33] text-[#94A3B8] border border-slate-800 hover:text-[#F8FAFC]'
                   }`}
                 >
                   <span>{label}</span>
                   <span
-                    className={`px-1.5 py-0.2 rounded text-[10px] ${
-                      isSelected
-                        ? 'bg-amber-400/25 text-amber-100'
-                        : 'bg-slate-950 text-slate-500'
+                    className={`font-mono text-[11px] ${
+                      isSelected ? 'text-[#080E19]/80' : 'text-slate-500'
                     }`}
                   >
                     {count}
@@ -183,12 +221,12 @@ export const CertificatesSection: React.FC = () => {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search certificates or notes..."
-                className="w-full pl-8 pr-3 py-2 rounded-lg bg-slate-950/90 border border-slate-800 text-xs font-mono text-white placeholder:text-slate-600 focus:outline-none focus:border-amber-400/60"
+                placeholder="Search certificates or goals..."
+                className="w-full pl-8 pr-3 py-2 rounded-lg bg-[#080E19] border border-slate-800 text-xs font-mono text-[#F8FAFC] placeholder:text-slate-500 focus:outline-none focus:border-[#A3E635]/60"
               />
             </div>
 
-            {isAdmin ? (
+            {isAdmin && (
               <button
                 type="button"
                 id="admin-toggle-cert-studio-btn"
@@ -196,16 +234,16 @@ export const CertificatesSection: React.FC = () => {
                   if (!isStudioOpen) setStudioTarget(null);
                   setIsStudioOpen((v) => !v);
                 }}
-                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg font-mono font-bold text-xs transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg font-semibold text-xs transition-colors cursor-pointer whitespace-nowrap ${
                   isStudioOpen
-                    ? 'bg-slate-900 border border-amber-400/60 text-amber-300'
-                    : 'bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-[0_0_20px_rgba(250,204,21,0.3)]'
+                    ? 'bg-[#111F33] border border-[#22D3EE]/50 text-[#22D3EE]'
+                    : 'bg-[#A3E635] hover:bg-[#84CC16] text-[#080E19]'
                 }`}
               >
                 {isStudioOpen ? (
                   <>
                     <Sparkles className="w-4 h-4" />
-                    <span>Hide FX Studio</span>
+                    <span>Hide Certificate Studio</span>
                   </>
                 ) : (
                   <>
@@ -214,44 +252,8 @@ export const CertificatesSection: React.FC = () => {
                   </>
                 )}
               </button>
-            ) : (
-              <span
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900/70 border border-slate-800 text-[11px] font-mono text-slate-500"
-                title="Only the main admin can upload or style certificates"
-              >
-                <Lock className="w-3 h-3 text-slate-500" />
-                <span>Verified Showcase</span>
-              </span>
             )}
           </div>
-        </div>
-
-        {/* Active Filter Telemetry Strip */}
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
-          <span>
-            DISPLAYING{' '}
-            <strong className="text-amber-300">{filteredCertificates.length}</strong>{' '}
-            OF <strong className="text-white">{certificates.length}</strong>{' '}
-            CREDENTIALS
-            {selectedIssuer !== 'All' && (
-              <span className="ml-2 px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/40 text-amber-200">
-                ISSUER: {selectedIssuer}
-              </span>
-            )}
-          </span>
-          {(selectedIssuer !== 'All' || searchQuery.trim() !== '') && (
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedIssuer('All');
-                setSearchQuery('');
-              }}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-slate-300 hover:text-amber-300 hover:border-amber-400/50 transition-colors cursor-pointer"
-            >
-              <X className="w-3 h-3" />
-              <span>Clear Filters</span>
-            </button>
-          )}
         </div>
 
         {/* Inline Admin Certificate Studio */}
@@ -261,6 +263,7 @@ export const CertificatesSection: React.FC = () => {
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
+              className="mb-10"
             >
               <CertificateAdminStudio
                 initialEditingCert={studioTarget}
@@ -271,13 +274,13 @@ export const CertificatesSection: React.FC = () => {
           )}
         </AnimatePresence>
 
-        {/* Certificates Grid */}
+        {/* Certificates Vault Content */}
         {loading && certificates.length === 0 ? (
-          <div className="text-center py-12 font-mono text-xs text-emerald-400">
-            SYNCHRONIZING CREDENTIAL VAULT...
+          <div className="text-center py-12 font-mono text-xs text-[#A3E635]">
+            Loading certifications...
           </div>
         ) : filteredCertificates.length === 0 ? (
-          <div className="text-center py-12 px-4 rounded-2xl bg-slate-900/50 border border-slate-800 font-mono text-xs text-slate-400 space-y-3">
+          <div className="text-center py-12 px-4 rounded-2xl bg-[#111F33] border border-slate-800 text-sm text-[#94A3B8] space-y-3">
             <p>
               No certificates found
               {selectedIssuer !== 'All' ? ` for issuer "${selectedIssuer}"` : ''}.
@@ -289,7 +292,7 @@ export const CertificatesSection: React.FC = () => {
                   setSelectedIssuer('All');
                   setSearchQuery('');
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400/15 border border-amber-400/50 text-amber-200 hover:bg-amber-400 hover:text-slate-950 font-semibold transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#A3E635] text-[#080E19] text-xs font-semibold cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
                 <span>Show All Issuers</span>
@@ -297,36 +300,53 @@ export const CertificatesSection: React.FC = () => {
             )}
           </div>
         ) : (
-          <motion.div layout className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <AnimatePresence mode="popLayout">
-              {filteredCertificates.map((cert) => (
-                <motion.div
-                  key={cert.id}
-                  layout
-                  initial={{ opacity: 0, scale: 0.96, y: 12 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.96, y: -8 }}
-                  transition={{ duration: 0.25 }}
-                  className="h-full"
-                >
-                  <CertificateCardFrame
-                    certificate={cert}
-                    isAdmin={isAdmin}
-                    confirmDeleteId={confirmDeleteId}
-                    onInspect={(c) => setInspectingCert(c)}
-                    onEdit={handleOpenEdit}
-                    onRequestDelete={(id) => setConfirmDeleteId(id)}
-                    onConfirmDelete={(id) => void handleConfirmDelete(id)}
-                    onCancelDelete={() => setConfirmDeleteId(null)}
-                  />
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </motion.div>
+          <div className="space-y-12">
+            {/* Earned Credentials */}
+            <div>
+              <div className="flex items-center justify-between border-b border-slate-800 pb-3 mb-6">
+                <div className="flex items-center gap-2.5">
+                  <ShieldCheck className="w-5 h-5 text-[#A3E635]" />
+                  <h3 className="text-lg font-bold text-[#F8FAFC]">
+                    Earned & Verified Certificates
+                  </h3>
+                </div>
+                <span className="text-xs font-mono text-[#A3E635]">
+                  {earnedList.length} earned
+                </span>
+              </div>
+
+              {earnedList.length > 0 ? (
+                renderGrid(earnedList)
+              ) : (
+                <div className="rounded-xl bg-[#111F33] border border-slate-800 p-6 text-sm text-[#94A3B8]">
+                  No earned certificates uploaded yet—working through Phase 1 foundations first. Verified certificates uploaded via PDF or image will appear in this section.
+                </div>
+              )}
+            </div>
+
+            {/* Planned Learning Objectives */}
+            {plannedList.length > 0 && (
+              <div>
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3 mb-6">
+                  <div className="flex items-center gap-2.5">
+                    <Target className="w-5 h-5 text-[#22D3EE]" />
+                    <h3 className="text-lg font-bold text-[#F8FAFC]">
+                      In-Progress & Planned Objectives
+                    </h3>
+                  </div>
+                  <span className="text-xs font-mono text-[#22D3EE]">
+                    {plannedList.length} upcoming targets
+                  </span>
+                </div>
+
+                {renderGrid(plannedList)}
+              </div>
+            )}
+          </div>
         )}
       </div>
 
-      {/* Certificate High-Resolution Inspection Modal */}
+      {/* High-Res Certificate Inspection Modal (preserves CertificateCardFrame custom screen colors) */}
       <AnimatePresence>
         {inspectingCert && (
           <div
@@ -334,9 +354,9 @@ export const CertificatesSection: React.FC = () => {
             onClick={() => setInspectingCert(null)}
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
+              exit={{ opacity: 0, scale: 0.96 }}
               onClick={(e) => e.stopPropagation()}
               className="max-w-3xl w-full my-6"
             >
@@ -350,36 +370,34 @@ export const CertificatesSection: React.FC = () => {
                 chaos={0.12}
                 borderRadius={16}
               >
-                <div className="bg-[#041A10] border-2 border-amber-400/70 rounded-2xl p-5 sm:p-6 shadow-2xl font-mono text-slate-200 max-h-[90vh] overflow-y-auto">
-                  <div className="flex items-start justify-between gap-4 border-b border-emerald-500/30 pb-4 mb-5">
+                <div
+                  style={buildCertificateColorVars(inspectingCert)}
+                  className="bg-[linear-gradient(135deg,var(--cert-screen-bg),var(--cert-screen-deep))] border-2 border-[var(--cert-border)] rounded-2xl p-5 sm:p-6 shadow-2xl font-mono text-slate-200 max-h-[90vh] overflow-y-auto"
+                >
+                  <div className="flex items-start justify-between gap-4 border-b border-[var(--cert-screen-border-soft)] pb-4 mb-5">
                     <div>
-                      <div className="flex items-center gap-2 text-[11px] text-amber-300 mb-1">
-                        <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                        <span>
-                          {inspectingCert.issuer.toUpperCase()} // CREDENTIAL_VIEW
-                        </span>
+                      <div className="flex items-center gap-2 text-[11px] text-[var(--cert-border)] mb-1">
+                        <ShieldCheck className="w-4 h-4 text-[var(--cert-screen)]" />
+                        <span>{inspectingCert.issuer.toUpperCase()} // CREDENTIAL</span>
                       </div>
                       <h3 className="text-lg sm:text-xl font-bold text-white">
                         {inspectingCert.title}
                       </h3>
-                      <p className="text-xs text-emerald-300 mt-1">
+                      <p className="text-xs text-[var(--cert-screen)] mt-1">
                         {inspectingCert.issuedDate}
-                        {inspectingCert.credentialId
-                          ? ` • ID: ${inspectingCert.credentialId}`
-                          : ''}
+                        {inspectingCert.credentialId ? ` • ID: ${inspectingCert.credentialId}` : ''}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => setInspectingCert(null)}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-emerald-950/60 cursor-pointer"
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[var(--cert-screen-tint)] cursor-pointer"
                     >
                       <X className="w-5 h-5" />
                     </button>
                   </div>
 
-                  {/* Full Green Screen Certificate Preview */}
-                  <div className="rounded-xl border border-emerald-400/50 bg-[#02120B] p-3 mb-5 shadow-[inset_0_0_40px_rgba(16,185,129,0.22)]">
+                  <div className="rounded-xl border border-[var(--cert-screen-border)] bg-[var(--cert-screen-deep)] p-3 mb-5 shadow-[inset_0_0_40px_var(--cert-screen-glow)]">
                     {inspectingCert.imageDataUrl ? (
                       <img
                         src={inspectingCert.imageDataUrl}
@@ -388,11 +406,9 @@ export const CertificatesSection: React.FC = () => {
                       />
                     ) : (
                       <div className="py-12 px-6 text-center flex flex-col items-center">
-                        <Award className="w-12 h-12 text-amber-300 mb-3" />
-                        <p className="text-sm font-bold text-white">
-                          {inspectingCert.title}
-                        </p>
-                        <p className="text-xs text-emerald-300 mt-1">
+                        <Award className="w-12 h-12 text-[var(--cert-border)] mb-3" />
+                        <p className="text-sm font-bold text-white">{inspectingCert.title}</p>
+                        <p className="text-xs text-[var(--cert-screen)] mt-1">
                           Issued by {inspectingCert.issuer}
                         </p>
                       </div>
@@ -400,20 +416,19 @@ export const CertificatesSection: React.FC = () => {
                   </div>
 
                   {inspectingCert.notes && (
-                    <div className="p-4 rounded-xl bg-[#03160D] border border-emerald-500/35 mb-5">
-                      <span className="text-[11px] uppercase tracking-wider text-emerald-400 block mb-1.5">
-                        Brian&apos;s Live Notes & Activities
+                    <div className="p-4 rounded-xl bg-[var(--cert-screen-deep)] border border-[var(--cert-screen-border-soft)] mb-5">
+                      <span className="text-[11px] uppercase tracking-wider text-[var(--cert-screen)] block mb-1.5">
+                        Notes & Progress
                       </span>
-                      <p className="font-sans text-sm text-emerald-50 leading-relaxed">
+                      <p className="font-sans text-sm text-slate-100 leading-relaxed">
                         {inspectingCert.notes}
                       </p>
                     </div>
                   )}
 
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-emerald-500/20">
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--cert-screen-border-soft)]">
                     <span className="text-[11px] text-slate-400">
-                      Overlay: {inspectingCert.overlayType} • Screen:{' '}
-                      {inspectingCert.screenTheme}
+                      Status: {isEarnedCertificate(inspectingCert) ? 'Earned Credential' : 'Planned Objective'}
                     </span>
 
                     <div className="flex items-center gap-2">
@@ -425,9 +440,9 @@ export const CertificatesSection: React.FC = () => {
                             setInspectingCert(null);
                             handleOpenEdit(target);
                           }}
-                          className="px-3.5 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs cursor-pointer"
+                          className="px-3.5 py-2 rounded-lg bg-[#A3E635] hover:bg-[#84CC16] text-[#080E19] font-bold text-xs cursor-pointer"
                         >
-                          Edit Effects & Notes
+                          Edit Certificate
                         </button>
                       )}
                       {inspectingCert.verifyUrl && (
@@ -435,9 +450,9 @@ export const CertificatesSection: React.FC = () => {
                           href={inspectingCert.verifyUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-xs"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[var(--cert-screen)] hover:opacity-90 text-slate-950 font-bold text-xs"
                         >
-                          <span>Verify Credential</span>
+                          <span>Verify Link</span>
                           <ExternalLink className="w-3.5 h-3.5" />
                         </a>
                       )}

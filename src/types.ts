@@ -39,17 +39,70 @@ export interface SiteConfigSettings {
   showDefenseGrid: boolean;
 }
 
+export type BorderTransitionStyle =
+  | 'smooth'
+  | 'glow-pulse'
+  | 'shimmer-sweep'
+  | 'lift-glow'
+  | 'instant';
+
+export type BorderTransitionSpeed = 'fast' | 'normal' | 'slow';
+export type ShimmerSpeed = 'slow' | 'medium' | 'fast';
+export type ProfileBorderGlow = 'none' | 'subtle' | 'intense';
+export type ProfileFrameStyle = 'rounded' | 'circle' | 'cyber-chamfer';
+export type BackgroundPatternStyle = 'grid' | 'dots' | 'clean';
+
+export interface SiteThemeSettings {
+  profileHoloShimmer: boolean;
+  profileShimmerColor: string;
+  profileShimmerSpeed: ShimmerSpeed;
+  profileBorderColor: string;
+  profileBorderGlow: ProfileBorderGlow;
+  profileFrameStyle: ProfileFrameStyle;
+  accentPrimaryColor: string;
+  accentSecondaryColor: string;
+  cardBorderColor: string;
+  hoverBorderColor: string;
+  borderTransitionStyle: BorderTransitionStyle;
+  borderTransitionSpeed: BorderTransitionSpeed;
+  cardHoverLift: boolean;
+  sectionShimmerOnHover: boolean;
+  backgroundPattern: BackgroundPatternStyle;
+  heroBgColor: string;
+  heroAccentColor: string;
+  heroSecondaryColor: string;
+  heroGlowIntensity: number;
+  heroMatrixSpeed: number;
+  heroCharDensity: number;
+  heroCircuitOpacity: number;
+  heroAnimationIntensity: number;
+  heroMatrixEnabled: boolean;
+  heroCircuitEnabled: boolean;
+  heroNodesEnabled: boolean;
+}
+
+export type SkillExperienceLevel = 'Learning' | 'Developing' | 'Practicing' | 'Demonstrated';
+
+export type SkillCategoryKey =
+  | 'networking'
+  | 'linux'
+  | 'programming'
+  | 'ethical_hacking'
+  | 'web_security'
+  | 'forensics'
+  | 'hardware_embedded';
+
 export interface SkillItem {
   name: string;
-  proficiency: number; // 0 to 100
-  level: string; // e.g., 'Advanced', 'Proficient', 'Core Specialty'
+  level: SkillExperienceLevel;
   description: string;
   tags: string[];
+  proficiency?: number;
 }
 
 export interface SkillCategory {
   title: string;
-  categoryKey: 'languages' | 'cybersecurity' | 'web_databases';
+  categoryKey: SkillCategoryKey;
   icon: string;
   description: string;
   skills: SkillItem[];
@@ -58,6 +111,7 @@ export interface SkillCategory {
 export interface TerminalEntry {
   id: string;
   command: string;
+  prompt?: string;
   output: string | string[];
   type: 'command' | 'output' | 'error' | 'success' | 'system';
   timestamp: string;
@@ -75,7 +129,9 @@ export type LabCategory =
   | 'Web Security'
   | 'Linux & PrivEsc'
   | 'Penetration Testing'
-  | 'Packet Analysis';
+  | 'Packet Analysis'
+  | 'Scripting & Automation'
+  | 'Hardware & ICS';
 
 export type LabDifficulty = 'Apprentice' | 'Intermediate' | 'Advanced' | 'Insane';
 
@@ -125,6 +181,7 @@ export interface CertificateItem {
   lightningStyle: CertificateLightningStyle;
   lightningSpeed: CertificateLightningSpeed;
   screenTheme: CertificateScreenTheme;
+  screenColor?: string;
   effects: CertificateEffect[];
   status: CertificateStatus;
   featured: boolean;

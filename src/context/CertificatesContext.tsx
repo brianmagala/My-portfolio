@@ -44,6 +44,7 @@ export interface CertificateInput {
   lightningStyle: CertificateLightningStyle;
   lightningSpeed: CertificateLightningSpeed;
   screenTheme: CertificateScreenTheme;
+  screenColor: string;
   effects: CertificateEffect[];
   status: CertificateStatus;
   featured: boolean;
@@ -101,6 +102,20 @@ function normalizeHex(raw: string, fallback: string): string {
   return /^#[0-9a-fA-F]{6}$/.test(cleaned) ? cleaned.toUpperCase() : fallback;
 }
 
+export function getDefaultScreenColorForTheme(theme: CertificateScreenTheme): string {
+  switch (theme) {
+    case 'cyber-cyan':
+      return '#00F0FF';
+    case 'gold-obsidian':
+      return '#FACC15';
+    case 'stealth-dark':
+      return '#94A3B8';
+    case 'matrix-green':
+    default:
+      return '#10B981';
+  }
+}
+
 async function compressDataUrl(dataUrl: string): Promise<string> {
   if (!dataUrl || !dataUrl.startsWith('data:image/') || dataUrl.length <= MAX_IMAGE_LENGTH) {
     return dataUrl.slice(0, 750000);
@@ -156,6 +171,10 @@ function sanitizeCertificateInput(input: CertificateInput) {
   const screenTheme = VALID_SCREEN_THEMES.includes(input.screenTheme)
     ? input.screenTheme
     : 'matrix-green';
+  const screenColor = normalizeHex(
+    input.screenColor || '',
+    getDefaultScreenColorForTheme(screenTheme)
+  );
   const effects = input.effects
     .filter((eff): eff is CertificateEffect => VALID_EFFECTS.includes(eff))
     .slice(0, 6);
@@ -186,6 +205,7 @@ function sanitizeCertificateInput(input: CertificateInput) {
     lightningStyle,
     lightningSpeed,
     screenTheme,
+    screenColor,
     effects,
     status,
     featured,
@@ -242,6 +262,14 @@ export const CertificatesProvider: React.FC<{ children: React.ReactNode }> = ({
             screenTheme: VALID_SCREEN_THEMES.includes(data.screenTheme)
               ? (data.screenTheme as CertificateScreenTheme)
               : 'matrix-green',
+            screenColor: normalizeHex(
+              String(data.screenColor || ''),
+              getDefaultScreenColorForTheme(
+                VALID_SCREEN_THEMES.includes(data.screenTheme)
+                  ? (data.screenTheme as CertificateScreenTheme)
+                  : 'matrix-green'
+              )
+            ),
             effects: Array.isArray(data.effects)
               ? data.effects.filter((eff: unknown): eff is CertificateEffect =>
                   VALID_EFFECTS.includes(eff as CertificateEffect)

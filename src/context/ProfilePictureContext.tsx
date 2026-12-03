@@ -9,9 +9,13 @@ import { DEVELOPER_INFO } from '../data/portfolioData';
 import { db, handleFirestoreError, OperationType } from '../firebase';
 import { useAuth } from './AuthContext';
 
+export type PortraitPosition = '50% 12%' | '50% 25%' | '50% 45%' | '50% 65%';
+
 interface ProfilePictureContextType {
   avatarUrl: string;
   isFullFit: boolean;
+  objectPosition: PortraitPosition;
+  setObjectPosition: (pos: PortraitPosition) => void;
   setIsFullFit: (fit: boolean) => Promise<void>;
   uploadAvatar: (dataUrl: string) => Promise<boolean>;
   resetAvatar: () => Promise<void>;
@@ -23,6 +27,7 @@ interface ProfilePictureContextType {
 const ProfilePictureContext = createContext<ProfilePictureContextType | undefined>(undefined);
 
 const MAX_AVATAR_LENGTH = 700000;
+const POSITION_STORAGE_KEY = 'brian_portfolio_avatar_position';
 
 async function compressDataUrlIfNeeded(dataUrl: string): Promise<string> {
   if (dataUrl.length <= MAX_AVATAR_LENGTH) return dataUrl;
@@ -61,7 +66,24 @@ export const ProfilePictureProvider: React.FC<{ children: React.ReactNode }> = (
   const { user, isAdmin } = useAuth();
   const [avatarUrl, setAvatarUrl] = useState<string>(DEVELOPER_INFO.avatar);
   const [isFullFit, setIsFullFitState] = useState<boolean>(false);
+  const [objectPosition, setObjectPositionState] = useState<PortraitPosition>(() => {
+    if (typeof window === 'undefined') return '50% 12%';
+    const saved = window.localStorage.getItem(POSITION_STORAGE_KEY) as PortraitPosition | null;
+    if (saved === '50% 12%' || saved === '50% 25%' || saved === '50% 45%' || saved === '50% 65%') {
+      return saved;
+    }
+    return '50% 12%';
+  });
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+
+  const setObjectPosition = useCallback((pos: PortraitPosition) => {
+    setObjectPositionState(pos);
+    try {
+      window.localStorage.setItem(POSITION_STORAGE_KEY, pos);
+    } catch {
+      // Ignore storage error
+    }
+  }, []);
 
   // Sync public profile picture config from Firestore for all visitors
   useEffect(() => {
@@ -80,7 +102,6 @@ export const ProfilePictureProvider: React.FC<{ children: React.ReactNode }> = (
         }
       },
       (err) => {
-        // Ignore unauthenticated read issues only if rules reject; otherwise surface
         console.warn('Profile config listener warning:', err.message);
       }
     );
@@ -153,10 +174,11 @@ export const ProfilePictureProvider: React.FC<{ children: React.ReactNode }> = (
       });
       setAvatarUrl(defaultUrl);
       setIsFullFitState(false);
+      setObjectPosition('50% 12%');
     } catch (err) {
       handleFirestoreError(err, OperationType.WRITE, 'siteConfig/profile');
     }
-  }, [isAdmin, user]);
+  }, [isAdmin, setObjectPosition, user]);
 
   const openUploadModal = useCallback(() => {
     if (!isAdmin) return;
@@ -172,6 +194,8 @@ export const ProfilePictureProvider: React.FC<{ children: React.ReactNode }> = (
       value={{
         avatarUrl,
         isFullFit,
+        objectPosition,
+        setObjectPosition,
         setIsFullFit,
         uploadAvatar,
         resetAvatar,

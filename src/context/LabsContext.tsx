@@ -52,6 +52,8 @@ const VALID_CATEGORIES: LabCategory[] = [
   'Linux & PrivEsc',
   'Penetration Testing',
   'Packet Analysis',
+  'Scripting & Automation',
+  'Hardware & ICS',
 ];
 
 const VALID_DIFFICULTIES: LabDifficulty[] = [

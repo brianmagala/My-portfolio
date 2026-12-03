@@ -10,12 +10,8 @@ import {
   GitBranch,
   X,
 } from 'lucide-react';
-import {
-  SKILL_CATEGORIES,
-  SKILL_PROJECT_LINKS,
-} from '../data/portfolioData';
+import { SKILL_CATEGORIES, SKILL_PROJECT_LINKS } from '../data/portfolioData';
 import { useProjects } from '../context/ProjectsContext';
-import { cyberAudio } from '../utils/cyberAudio';
 
 interface SkillDependencyGraphProps {
   activeSkillName: string | null;
@@ -46,6 +42,11 @@ export const SkillDependencyGraph: React.FC<SkillDependencyGraphProps> = ({
   const [edges, setEdges] = useState<EdgeGeometry[]>([]);
   const [svgBounds, setSvgBounds] = useState({ width: 0, height: 0 });
 
+  const totalNodes = useMemo(
+    () => SKILL_CATEGORIES.reduce((sum, c) => sum + c.skills.length, 0),
+    []
+  );
+
   const activeLinks = useMemo(
     () => (activeSkillName ? SKILL_PROJECT_LINKS[activeSkillName] ?? [] : []),
     [activeSkillName]
@@ -62,10 +63,7 @@ export const SkillDependencyGraph: React.FC<SkillDependencyGraphProps> = ({
     if (!container) return;
 
     const containerRect = container.getBoundingClientRect();
-    setSvgBounds({
-      width: containerRect.width,
-      height: containerRect.height,
-    });
+    setSvgBounds({ width: containerRect.width, height: containerRect.height });
 
     if (!activeSkillName || activeLinks.length === 0) {
       setEdges([]);
@@ -129,9 +127,7 @@ export const SkillDependencyGraph: React.FC<SkillDependencyGraphProps> = ({
     const container = graphContainerRef.current;
     let observer: ResizeObserver | undefined;
     if (container && typeof ResizeObserver !== 'undefined') {
-      observer = new ResizeObserver(() => {
-        measureEdges();
-      });
+      observer = new ResizeObserver(() => measureEdges());
       observer.observe(container);
     }
 
@@ -146,41 +142,34 @@ export const SkillDependencyGraph: React.FC<SkillDependencyGraphProps> = ({
   const handleNodeClick = (skillName: string) => {
     const next = activeSkillName === skillName ? null : skillName;
     onSelectSkill(next);
-    if (next) {
-      cyberAudio.dataTick();
-    }
   };
 
   return (
     <div
       id="skill-dependency-graph"
-      className="mb-14 rounded-2xl bg-[#080D16]/95 border border-cyan-500/30 p-5 sm:p-7 shadow-[0_0_40px_rgba(0,240,255,0.08)] relative overflow-hidden"
+      className="rounded-2xl bg-[#080E19] border border-slate-800 p-5 sm:p-7 relative overflow-hidden"
     >
-      {/* Subtle Graph Grid Backdrop */}
-      <div className="absolute inset-0 cyber-grid opacity-30 pointer-events-none" />
-
-      {/* Top Topology Toolbar */}
-      <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-4 mb-6 font-mono">
+      {/* Header Toolbar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4 mb-6">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-cyan-950/70 border border-cyan-500/40 flex items-center justify-center text-cyan-400 shrink-0">
+          <div className="w-9 h-9 rounded-lg bg-[#111F33] border border-slate-700 flex items-center justify-center text-[#A3E635] shrink-0">
             <Network className="w-4 h-4" />
           </div>
           <div>
-            <div className="text-[11px] text-cyan-400 uppercase tracking-wider flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>INTERACTIVE DEPENDENCY TOPOLOGY</span>
-            </div>
-            <h3 className="text-sm sm:text-base font-bold text-white">
-              Skill-to-Project Network Graph
+            <span className="text-[11px] font-mono uppercase tracking-wider text-[#22D3EE]">
+              Skill-to-Project Mapping
+            </span>
+            <h3 className="text-sm sm:text-base font-bold text-[#F8FAFC]">
+              How Capabilities Connect to Practical Projects
             </h3>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-[11px]">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
           {activeSkillName ? (
             <>
-              <span className="px-2.5 py-1 rounded bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 flex items-center gap-1.5">
-                <GitBranch className="w-3 h-3 text-emerald-400" />
+              <span className="px-2.5 py-1 rounded-md bg-[#111F33] border border-[#A3E635]/40 text-[#A3E635] flex items-center gap-1.5">
+                <GitBranch className="w-3.5 h-3.5" />
                 <span>
                   {activeSkillName} → {activeLinks.length}{' '}
                   {activeLinks.length === 1 ? 'Project' : 'Projects'}
@@ -189,27 +178,25 @@ export const SkillDependencyGraph: React.FC<SkillDependencyGraphProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectSkill(null)}
-                className="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-slate-400 hover:text-white hover:border-slate-600 transition-colors cursor-pointer flex items-center gap-1"
-                title="Clear active node selection"
+                className="px-2.5 py-1 rounded-md bg-[#111F33] border border-slate-700 text-[#94A3B8] hover:text-white cursor-pointer flex items-center gap-1"
               >
-                <X className="w-3 h-3" />
+                <X className="w-3.5 h-3.5" />
                 <span>Clear</span>
               </button>
             </>
           ) : (
-            <span className="px-2.5 py-1 rounded bg-slate-900/90 border border-slate-800 text-slate-400">
-              Click any skill node to trace project links
+            <span className="text-[#94A3B8]">
+              Select any capability node to trace linked systems
             </span>
           )}
         </div>
       </div>
 
-      {/* Interactive Nodes + Live SVG Wire Canvas */}
+      {/* Nodes + SVG Connector Canvas */}
       <div
         ref={graphContainerRef}
-        className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start"
+        className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start"
       >
-        {/* Dynamic SVG Dependency Wires */}
         {svgBounds.width > 0 && svgBounds.height > 0 && edges.length > 0 && (
           <svg
             aria-hidden="true"
@@ -220,106 +207,72 @@ export const SkillDependencyGraph: React.FC<SkillDependencyGraphProps> = ({
           >
             <defs>
               <linearGradient id="skill-link-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#00F0FF" />
-                <stop offset="100%" stopColor="#10B981" />
+                <stop offset="0%" stopColor="#22D3EE" />
+                <stop offset="100%" stopColor="#A3E635" />
               </linearGradient>
-              <filter id="skill-link-glow" x="-20%" y="-20%" width="140%" height="140%">
-                <feGaussianBlur stdDeviation="3" result="blur" />
-                <feMerge>
-                  <feMergeNode in="blur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
             </defs>
 
             {edges.map((edge, idx) => (
               <g key={edge.id}>
-                {/* Soft outer glow wire */}
                 <motion.path
                   d={edge.d}
                   fill="none"
-                  stroke="#00F0FF"
-                  strokeOpacity={0.22}
-                  strokeWidth={6}
+                  stroke="#A3E635"
+                  strokeOpacity={0.18}
+                  strokeWidth={5}
                   initial={{ pathLength: 0 }}
                   animate={{ pathLength: 1 }}
-                  transition={{ duration: 0.35, delay: idx * 0.06, ease: 'easeOut' }}
+                  transition={{ duration: 0.3, delay: idx * 0.05, ease: 'easeOut' }}
                 />
-
-                {/* Core energized dependency line */}
                 <motion.path
                   d={edge.d}
                   fill="none"
                   stroke="url(#skill-link-gradient)"
                   strokeWidth={2}
                   strokeDasharray="6 4"
-                  filter="url(#skill-link-glow)"
-                  initial={{ pathLength: 0, opacity: 0.4 }}
+                  initial={{ pathLength: 0, opacity: 0.5 }}
                   animate={{ pathLength: 1, opacity: 1 }}
-                  transition={{ duration: 0.4, delay: idx * 0.06, ease: 'easeOut' }}
+                  transition={{ duration: 0.35, delay: idx * 0.05, ease: 'easeOut' }}
                 />
-
-                {/* Traveling data packet pulse */}
                 {!shouldReduceMotion && (
-                  <circle r="3.5" fill="#00F0FF" filter="url(#skill-link-glow)">
-                    <animateMotion
-                      dur={`${1.5 + idx * 0.25}s`}
-                      repeatCount="indefinite"
-                      path={edge.d}
-                    />
+                  <circle r="3" fill="#A3E635">
+                    <animateMotion dur={`${1.6 + idx * 0.2}s`} repeatCount="indefinite" path={edge.d} />
                   </circle>
                 )}
-
-                {/* Source & Target Port Anchors */}
-                <circle
-                  cx={edge.x1}
-                  cy={edge.y1}
-                  r="4"
-                  fill="#00F0FF"
-                  stroke="#080D16"
-                  strokeWidth="1.5"
-                />
-                <circle
-                  cx={edge.x2}
-                  cy={edge.y2}
-                  r="4.5"
-                  fill="#10B981"
-                  stroke="#080D16"
-                  strokeWidth="1.5"
-                />
+                <circle cx={edge.x1} cy={edge.y1} r="3.5" fill="#22D3EE" stroke="#080E19" strokeWidth="1.5" />
+                <circle cx={edge.x2} cy={edge.y2} r="4" fill="#A3E635" stroke="#080E19" strokeWidth="1.5" />
               </g>
             ))}
           </svg>
         )}
 
-        {/* Left Zone: Clickable Skill Nodes */}
-        <div className="lg:col-span-6 space-y-5 relative z-30">
-          <div className="text-[11px] font-mono text-slate-400 uppercase tracking-wider flex items-center justify-between">
-            <span>// SOURCE NODES (SKILLS)</span>
-            <span className="text-cyan-400/80">13 NODES</span>
+        {/* Left: Capability Nodes */}
+        <div className="lg:col-span-6 space-y-3.5 relative z-30">
+          <div className="text-[11px] font-mono text-[#94A3B8] uppercase tracking-wider flex items-center justify-between">
+            <span>Capability Nodes</span>
+            <span className="text-[#22D3EE]">{totalNodes} nodes</span>
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-3">
             {SKILL_CATEGORIES.map((category) => {
               const isDimmedCategory =
-                selectedCategory !== 'all' &&
-                selectedCategory !== category.categoryKey;
+                selectedCategory !== 'all' && selectedCategory !== category.categoryKey;
 
               return (
                 <div
                   key={category.categoryKey}
-                  className={`rounded-xl border p-3.5 transition-opacity duration-200 ${
+                  className={`rounded-xl border p-3 transition-opacity ${
                     isDimmedCategory
-                      ? 'bg-slate-950/40 border-slate-800/50 opacity-50'
-                      : 'bg-slate-900/60 border-slate-800'
+                      ? 'bg-[#0D1728]/40 border-slate-800/50 opacity-45'
+                      : 'bg-[#111F33]/80 border-slate-800'
                   }`}
                 >
-                  <div className="text-[10px] font-mono text-slate-400 uppercase tracking-wider mb-2.5 flex items-center justify-between">
+                  <div className="text-[10px] font-mono text-[#94A3B8] uppercase tracking-wider mb-2 flex items-center justify-between">
                     <span>{category.title}</span>
-                    <span className="text-slate-600">{category.skills.length}</span>
+                    <span>{category.skills.length}</span>
                   </div>
 
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-1.5">
                     {category.skills.map((skill) => {
                       const isActive = activeSkillName === skill.name;
                       const linkCount = SKILL_PROJECT_LINKS[skill.name]?.length ?? 0;
@@ -332,33 +285,24 @@ export const SkillDependencyGraph: React.FC<SkillDependencyGraphProps> = ({
                             skillNodeRefs.current[skill.name] = el;
                           }}
                           onClick={() => handleNodeClick(skill.name)}
-                          id={`skill-graph-node-${skill.name
-                            .toLowerCase()
-                            .replace(/[^a-z0-9]/g, '-')}`}
+                          id={`skill-graph-node-${skill.name.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
                           aria-pressed={isActive}
-                          className={`group relative inline-flex items-center gap-2 px-3 py-1.5 rounded-lg font-mono text-xs border transition-all cursor-pointer ${
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-[11px] border transition-colors cursor-pointer ${
                             isActive
-                              ? 'bg-cyan-500/20 text-white border-cyan-400 shadow-[0_0_20px_rgba(0,240,255,0.35)] scale-[1.03]'
-                              : 'bg-slate-950/90 text-slate-300 border-slate-700/80 hover:border-cyan-500/50 hover:text-cyan-300 hover:bg-slate-900'
+                              ? 'bg-[#A3E635] text-[#080E19] border-[#A3E635] font-semibold'
+                              : 'bg-[#080E19] text-[#F8FAFC] border-slate-700/80 hover:border-[#22D3EE]/60'
                           }`}
                         >
-                          <span
-                            className={`w-2 h-2 rounded-full transition-all ${
-                              isActive
-                                ? 'bg-cyan-400 shadow-[0_0_8px_#00F0FF] animate-pulse'
-                                : 'bg-slate-600 group-hover:bg-cyan-400'
-                            }`}
-                          />
-                          <span className="font-semibold">{skill.name}</span>
-                          <span
-                            className={`text-[10px] px-1.5 py-0.2 rounded ${
-                              isActive
-                                ? 'bg-cyan-400 text-slate-950 font-bold'
-                                : 'bg-slate-900 text-slate-500 group-hover:text-cyan-300'
-                            }`}
-                          >
-                            {linkCount}
-                          </span>
+                          <span>{skill.name}</span>
+                          {linkCount > 0 && (
+                            <span
+                              className={`text-[10px] ${
+                                isActive ? 'text-[#080E19]/80' : 'text-[#22D3EE]'
+                              }`}
+                            >
+                              · {linkCount}
+                            </span>
+                          )}
                         </button>
                       );
                     })}
@@ -369,14 +313,12 @@ export const SkillDependencyGraph: React.FC<SkillDependencyGraphProps> = ({
           </div>
         </div>
 
-        {/* Right Zone: Target Project Nodes */}
+        {/* Right: Project Target Nodes */}
         <div className="lg:col-span-6 space-y-3.5 relative z-30">
-          <div className="text-[11px] font-mono text-slate-400 uppercase tracking-wider flex items-center justify-between">
-            <span>// TARGET NODES (DEPLOYED SYSTEMS)</span>
-            <span className="text-emerald-400/80">
-              {activeSkillName
-                ? `${activeLinks.length} CONNECTED`
-                : 'STANDBY'}
+          <div className="text-[11px] font-mono text-[#94A3B8] uppercase tracking-wider flex items-center justify-between">
+            <span>Practical Projects</span>
+            <span className="text-[#A3E635]">
+              {activeSkillName ? `${activeLinks.length} linked` : 'Standby'}
             </span>
           </div>
 
@@ -393,77 +335,54 @@ export const SkillDependencyGraph: React.FC<SkillDependencyGraphProps> = ({
                     projectNodeRefs.current[project.id] = el;
                   }}
                   id={`project-graph-node-${project.id}`}
-                  className={`rounded-xl border p-3.5 transition-all duration-300 relative ${
+                  className={`rounded-xl border p-4 transition-all ${
                     isConnected
-                      ? 'bg-emerald-950/25 border-emerald-400/80 shadow-[0_0_25px_rgba(16,185,129,0.22)]'
+                      ? 'bg-[#111F33] border-[#A3E635]/70'
                       : isDimmed
-                      ? 'bg-slate-950/40 border-slate-800/50 opacity-45'
-                      : 'bg-slate-900/70 border-slate-800'
+                      ? 'bg-[#0D1728]/40 border-slate-800/50 opacity-45'
+                      : 'bg-[#111F33]/80 border-slate-800'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-3 min-w-0">
                       <div
-                        className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 transition-colors ${
+                        className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 ${
                           isConnected
-                            ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-300'
-                            : 'bg-slate-950 border-slate-800 text-slate-400'
+                            ? 'bg-[#A3E635]/15 border-[#A3E635]/50 text-[#A3E635]'
+                            : 'bg-[#080E19] border-slate-800 text-[#94A3B8]'
                         }`}
                       >
                         {project.category === 'Java' && <Cpu className="w-4 h-4" />}
                         {project.category === 'Python' && <Terminal className="w-4 h-4" />}
                         {project.category === 'PHP/Web' && <Lock className="w-4 h-4" />}
-                        {project.category === 'Cyber/Networking' && (
-                          <ShieldCheck className="w-4 h-4" />
-                        )}
+                        {project.category === 'Cyber/Networking' && <ShieldCheck className="w-4 h-4" />}
                       </div>
 
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <h4
-                            className={`text-xs sm:text-sm font-mono font-bold truncate ${
-                              isConnected ? 'text-white' : 'text-slate-200'
-                            }`}
-                          >
-                            {project.title}
-                          </h4>
-                        </div>
-                        <div className="mt-1 text-[11px] font-mono">
+                        <h4 className="text-sm font-semibold text-[#F8FAFC] truncate">
+                          {project.title}
+                        </h4>
+                        <div className="mt-1 text-xs font-mono">
                           {isConnected ? (
-                            <span className="text-emerald-300 flex items-center gap-1.5">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-                              <span>{connectionReason}</span>
-                            </span>
+                            <span className="text-[#A3E635]">{connectionReason}</span>
                           ) : (
-                            <span className="text-slate-500">
-                              {project.category} • {project.techStack.slice(0, 3).join(' / ')}
+                            <span className="text-[#94A3B8]">
+                              {project.category} · {project.techStack.slice(0, 3).join(' · ')}
                             </span>
                           )}
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex flex-col items-end gap-1.5 shrink-0">
-                      <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${
-                          isConnected
-                            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50'
-                            : 'bg-slate-950 text-slate-500 border-slate-800'
-                        }`}
+                    {isConnected && (
+                      <a
+                        href="#projects"
+                        className="inline-flex items-center gap-1 text-xs font-mono text-[#22D3EE] hover:underline shrink-0"
                       >
-                        {isConnected ? 'LINKED' : 'IDLE'}
-                      </span>
-
-                      {isConnected && (
-                        <a
-                          href="#projects"
-                          className="inline-flex items-center gap-1 text-[10px] font-mono text-cyan-400 hover:text-cyan-300 transition-colors"
-                        >
-                          <span>Inspect</span>
-                          <ArrowUpRight className="w-3 h-3" />
-                        </a>
-                      )}
-                    </div>
+                        <span>Inspect</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </a>
+                    )}
                   </div>
                 </div>
               );

@@ -11,10 +11,12 @@ import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { CyberBreachOverlay } from './components/CyberBreachOverlay';
 import { CyberSoundSystem } from './components/CyberSoundSystem';
 import { Hero } from './components/Hero';
+import { PersonalDashboard } from './components/PersonalDashboard';
 import { About } from './components/About';
 import { ProfileUploadSection } from './components/ProfileUploadSection';
 import { Skills } from './components/Skills';
 import { Journey } from './components/Journey';
+import { PlatformProfiles } from './components/PlatformProfiles';
 import { Projects } from './components/Projects';
 import { LabsSection } from './components/LabsSection';
 import { TerminalWidget } from './components/Terminal';
@@ -28,7 +30,7 @@ import { AdminControlPanel } from './components/AdminControlPanel';
 
 const PortfolioContent: React.FC = () => {
   const [isResumeModalOpen, setIsResumeModalOpen] = useState(false);
-  const { siteConfig } = useSiteConfig();
+  const { siteConfig, themeConfig } = useSiteConfig();
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -41,88 +43,146 @@ const PortfolioContent: React.FC = () => {
     }
   }, []);
 
-  return (
-    <div className="min-h-screen bg-[#0B0F17] text-slate-200 selection:bg-cyan-500/30 selection:text-cyan-200 relative overflow-x-hidden">
-      {/* Full-Viewport Subtle CRT Scanlines Overlay */}
-      <div
-        id="crt-scanlines-overlay"
-        aria-hidden="true"
-        className="fixed inset-0 z-[55] pointer-events-none crt-ambient-overlay"
-      />
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const root = document.documentElement;
+    const borderDuration =
+      themeConfig.borderTransitionSpeed === 'fast'
+        ? '150ms'
+        : themeConfig.borderTransitionSpeed === 'slow'
+        ? '550ms'
+        : '300ms';
+    const shimmerDuration =
+      themeConfig.profileShimmerSpeed === 'fast'
+        ? '2.1s'
+        : themeConfig.profileShimmerSpeed === 'slow'
+        ? '5.4s'
+        : '3.4s';
 
+    root.style.setProperty('--accent-primary', themeConfig.accentPrimaryColor);
+    root.style.setProperty('--accent-cyan', themeConfig.accentSecondaryColor);
+    root.style.setProperty('--theme-card-border', themeConfig.cardBorderColor);
+    root.style.setProperty('--theme-hover-border', themeConfig.hoverBorderColor);
+    root.style.setProperty('--theme-border-duration', borderDuration);
+    root.style.setProperty('--profile-border-color', themeConfig.profileBorderColor);
+    root.style.setProperty('--profile-shimmer-color', themeConfig.profileShimmerColor);
+    root.style.setProperty('--profile-shimmer-duration', shimmerDuration);
+
+    const isDefaultMatrix = themeConfig.heroAccentColor.toUpperCase() === '#00FF41';
+    root.style.setProperty('--hero-bg', themeConfig.heroBgColor);
+    root.style.setProperty('--hero-accent', themeConfig.heroAccentColor);
+    root.style.setProperty(
+      '--hero-electric',
+      isDefaultMatrix
+        ? '#008F11'
+        : `color-mix(in srgb, ${themeConfig.heroAccentColor} 58%, #000000)`
+    );
+    root.style.setProperty(
+      '--hero-highlight',
+      isDefaultMatrix
+        ? '#39FF14'
+        : `color-mix(in srgb, ${themeConfig.heroAccentColor} 78%, #FFFFFF)`
+    );
+    root.style.setProperty('--hero-violet', '#8A2BE2');
+    root.style.setProperty('--hero-cyan', themeConfig.heroSecondaryColor);
+    root.style.setProperty('--hero-secondary', themeConfig.heroSecondaryColor);
+    root.style.setProperty(
+      '--hero-glow-ratio',
+      (themeConfig.heroGlowIntensity / 100).toFixed(2)
+    );
+    root.style.setProperty(
+      '--hero-circuit-opacity',
+      (themeConfig.heroCircuitOpacity / 100).toFixed(2)
+    );
+    const animFactor = Math.max(0.25, themeConfig.heroAnimationIntensity / 100);
+    const nodeDuration = `${(5.2 - animFactor * 2.8).toFixed(2)}s`;
+    root.style.setProperty('--hero-node-duration', nodeDuration);
+
+    root.dataset.borderFx = themeConfig.borderTransitionStyle;
+    root.dataset.hoverLift = String(themeConfig.cardHoverLift);
+    root.dataset.hoverShimmer = String(themeConfig.sectionShimmerOnHover);
+    root.dataset.bgPattern = themeConfig.backgroundPattern;
+  }, [themeConfig]);
+
+  return (
+    <div className="min-h-screen bg-[#080E19] text-[#F8FAFC] selection:bg-[#A3E635]/25 selection:text-[#A3E635] relative overflow-x-hidden">
       {/* Top Viewport Scroll Progress Indicator */}
       <ScrollProgressBar />
 
-      {/* Cyber Breach & Network Stutter Transition Overlay */}
+      {/* Keyboard Navigation HUD & Offline Banner */}
       <CyberBreachOverlay />
 
-      {/* Global Cyber Hover & Click Sound Bank */}
+      {/* Optional Opt-In Sound System */}
       <CyberSoundSystem />
 
-      {/* Top Sticky Header */}
+      {/* Sticky Top Header */}
       <Navbar onOpenResume={() => setIsResumeModalOpen(true)} />
 
       {/* Live Admin Broadcast / Notice Banner */}
       {siteConfig.maintenanceBanner && (
         <div className="relative z-40 mt-20 mx-auto max-w-5xl px-4">
           <div className="rounded-lg bg-amber-950/80 border border-amber-500/40 px-4 py-2 text-center font-mono text-xs text-amber-200 shadow-lg">
-            [NOTICE] // {siteConfig.maintenanceBanner}
+            Notice: {siteConfig.maintenanceBanner}
           </div>
         </div>
       )}
 
-      {/* Page Content Shell (targeted by cyber stutter transitions) */}
       <div id="app-content-shell">
-        {/* Main Sections */}
         <main>
-          {/* Hero Section with dynamic role typing & cyber avatar */}
+          {/* Hero Section */}
           <Hero onOpenResume={() => setIsResumeModalOpen(true)} />
 
-          {/* About Section with pillars & architecture telemetry */}
+          {/* Personal Cybersecurity Dashboard */}
+          <PersonalDashboard />
+
+          {/* About Section */}
           <About />
 
-          {/* Admin-Only Profile Picture & Identity Synchronization Section */}
+          {/* Admin-Only Profile Picture Synchronization Section */}
           <ProfileUploadSection />
 
-          {/* Interactive Skills & Matrix Section */}
+          {/* Technical Skills & Architecture Graph */}
           <Skills />
 
-          {/* Public learning journey / roadmap tracker */}
+          {/* Cybersecurity Learning Journey */}
           <Journey />
 
-          {/* Projects Gallery with Interactive Filtering & Simulation Labs */}
+          {/* TryHackMe & Hack The Box Profiles */}
+          <PlatformProfiles />
+
+          {/* Projects Gallery */}
           <Projects />
 
-          {/* Interactive Kali Security Labs Section */}
+          {/* Structured Security Labs */}
           {siteConfig.showLabsSection && <LabsSection />}
 
-          {/* Interactive DotGrid Defense Matrix (React Bits with GSAP Inertia) */}
-          {siteConfig.showDefenseGrid && <DefenseGridSection />}
-
-          {/* Interactive Kali Linux CLI / Terminal Widget */}
+          {/* Interactive Terminal CLI */}
           <TerminalWidget />
 
-          {/* Verified Certifications & Live Notes Section */}
+          {/* Certifications & Learning Objectives */}
           <CertificatesSection />
 
-          {/* Contact Section & Authenticated Social Channels */}
+          {/* Interactive Defense Matrix (Admin-toggleable) */}
+          {siteConfig.showDefenseGrid && <DefenseGridSection />}
+
+          {/* Contact Section */}
           <Contact />
         </main>
 
-        {/* Minimalist Cyber Footer with Live Status Badge */}
+        {/* Minimal Footer */}
         <Footer />
       </div>
 
-      {/* Interactive Resume Modal Viewer / Downloader */}
+      {/* Resume Modal */}
       <ResumeModal
         isOpen={isResumeModalOpen}
         onClose={() => setIsResumeModalOpen(false)}
       />
 
-      {/* Admin-Only Profile Picture Upload & Preview Modal */}
+      {/* Admin-Only Profile Picture Upload Modal */}
       <ProfileUploadModal />
 
-      {/* Authenticated Admin-Only Real-Time Command Center */}
+      {/* Admin Command Center */}
       <AdminControlPanel />
     </div>
   );

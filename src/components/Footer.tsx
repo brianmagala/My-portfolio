@@ -1,93 +1,142 @@
-import React, { useState, useEffect } from 'react';
-import { ArrowUp, Lock, ShieldCheck, SlidersHorizontal } from 'lucide-react';
+import React from 'react';
+import { ArrowUp, Github, Linkedin, Lock, ShieldCheck, SlidersHorizontal } from 'lucide-react';
 import { DEVELOPER_INFO } from '../data/portfolioData';
 import { useAuth } from '../context/AuthContext';
 import { useSiteConfig } from '../context/SiteConfigContext';
 import { VisitorIntelBadge } from './VisitorIntelBadge';
 
+const FOOTER_LINKS = [
+  { label: 'Home', href: '#hero' },
+  { label: 'About', href: '#about' },
+  { label: 'Skills', href: '#skills' },
+  { label: 'Journey', href: '#journey' },
+  { label: 'Projects', href: '#projects' },
+  { label: 'Certifications', href: '#certificates' },
+  { label: 'Contact', href: '#contact' },
+];
+
 export const Footer: React.FC = () => {
-  const [latency, setLatency] = useState(14);
   const { isAdmin, signInAsAdmin, signOutAdmin, openAdminPanel } = useAuth();
   const { siteConfig } = useSiteConfig();
 
-  // Periodic latency simulation for dynamic tech vibe
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setLatency(Math.floor(Math.random() * 8) + 11);
-    }, 4000);
-    return () => clearInterval(interval);
-  }, []);
+  const scrollToSection = (href: string) => {
+    const id = href.replace('#', '');
+    const target = document.getElementById(id);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
-    <footer id="main-footer" className="bg-[#070A10] border-t border-slate-800/80 py-8 relative text-slate-400 font-mono text-xs">
+    <footer
+      id="main-footer"
+      className="bg-[#080E19] border-t border-slate-800/80 py-10 text-[#94A3B8]"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-          
-          {/* Copyright and Dev Info */}
-          <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left">
-            <span className="text-white font-bold flex items-center gap-1.5">
-              <span className="text-cyan-400">&lt;SBM/&gt;</span>
-              {DEVELOPER_INFO.name}
-            </span>
-            <span className="hidden sm:inline text-slate-700">|</span>
-            <span className="text-slate-400">
-              © {new Date().getFullYear()} All Rights Reserved.
-            </span>
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          {/* Identity */}
+          <div>
+            <div className="flex items-center gap-2.5">
+              <span className="w-7 h-7 rounded-lg bg-[#111F33] border border-[#A3E635]/40 flex items-center justify-center text-[#A3E635]">
+                <svg
+                  viewBox="0 0 24 24"
+                  className="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 2L4 5.5v6.5c0 5 3.4 9.4 8 10.5 4.6-1.1 8-5.5 8-10.5V5.5L12 2z" />
+                  <path d="M9.5 12l1.8 1.8L15 10" />
+                </svg>
+              </span>
+              <div>
+                <p className="text-sm font-bold text-[#F8FAFC] tracking-wide">
+                  {DEVELOPER_INFO.name}
+                </p>
+                <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#94A3B8]">
+                  Cybersecurity Portfolio
+                </p>
+              </div>
+            </div>
           </div>
 
-          {/* Dynamic System Status & Visitor Intel */}
-          <div className="flex flex-wrap items-center justify-center md:justify-end gap-3">
-            <VisitorIntelBadge />
+          {/* Navigation Links */}
+          <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium">
+            {FOOTER_LINKS.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToSection(link.href);
+                }}
+                className="text-[#94A3B8] hover:text-[#A3E635] transition-colors whitespace-nowrap"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
 
-            <div 
-              id="system-status-badge"
-              className="px-3.5 py-1.5 rounded-full bg-slate-900 border border-emerald-500/30 text-emerald-400 font-medium text-xs flex items-center gap-2 shadow-sm"
+          {/* Socials & Back to Top */}
+          <div className="flex items-center gap-2.5">
+            <a
+              href={siteConfig.linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn"
+              title="LinkedIn"
+              className="p-2 rounded-lg bg-[#111F33] border border-slate-800 text-[#94A3B8] hover:text-[#A3E635] hover:border-[#A3E635]/40 transition-colors"
             >
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-              </span>
-              <span>Status: {siteConfig.systemStatus}</span>
-              <span className="text-slate-600">|</span>
-              <span className="text-cyan-400 text-[11px] font-mono">{latency}ms ping</span>
-            </div>
-
-            {/* Scroll to Top Button */}
+              <Linkedin className="w-4 h-4" />
+            </a>
+            <a
+              href={siteConfig.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub"
+              title="GitHub"
+              className="p-2 rounded-lg bg-[#111F33] border border-slate-800 text-[#94A3B8] hover:text-[#A3E635] hover:border-[#A3E635]/40 transition-colors"
+            >
+              <Github className="w-4 h-4" />
+            </a>
             <button
               onClick={scrollToTop}
-              title="Scroll to top"
-              className="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-cyan-400 hover:border-cyan-500/40 transition-all cursor-pointer"
+              title="Back to top"
+              aria-label="Back to top"
+              className="p-2 rounded-lg bg-[#111F33] border border-slate-800 text-[#94A3B8] hover:text-[#A3E635] hover:border-[#A3E635]/40 transition-colors cursor-pointer"
             >
               <ArrowUp className="w-4 h-4" />
             </button>
           </div>
-
         </div>
 
-        {/* Bottom Sub-strip */}
-        <div className="mt-6 pt-4 border-t border-slate-900 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 gap-2">
-          <span>
-            Crafted for high-performance systems engineering & security audits.
-          </span>
-          <div className="flex items-center gap-4 text-slate-500">
-            <span className="flex items-center gap-1">
-              <Lock className="w-3 h-3 text-cyan-500" /> AES-256 / SHA-256
-            </span>
-            <span>Java • Python • PHP • Cyber</span>
+        {/* Bottom Copyright & Subtle Controls */}
+        <div className="mt-8 pt-5 border-t border-slate-800/70 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+          <p className="text-[#94A3B8]">
+            © {new Date().getFullYear()} Brian Semakula Magala. All rights reserved.
+          </p>
+
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <VisitorIntelBadge />
+
             {isAdmin && (
               <button
                 type="button"
                 onClick={() => openAdminPanel('overview')}
-                className="inline-flex items-center gap-1 text-emerald-400 hover:text-emerald-300 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 text-[#A3E635] hover:text-[#84CC16] font-mono text-[11px] transition-colors cursor-pointer"
               >
                 <SlidersHorizontal className="w-3 h-3" />
                 <span>Admin Console</span>
               </button>
             )}
+
             <button
               type="button"
               onClick={() => {
@@ -97,12 +146,12 @@ export const Footer: React.FC = () => {
                   void signInAsAdmin();
                 }
               }}
-              className="inline-flex items-center gap-1 text-slate-400 hover:text-cyan-400 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 text-[#94A3B8] hover:text-[#F8FAFC] font-mono text-[11px] transition-colors cursor-pointer"
             >
               {isAdmin ? (
                 <>
-                  <ShieldCheck className="w-3 h-3 text-emerald-400" />
-                  <span className="text-emerald-400">Admin Active (Sign Out)</span>
+                  <ShieldCheck className="w-3 h-3 text-[#A3E635]" />
+                  <span className="text-[#A3E635]">Admin Active (Sign Out)</span>
                 </>
               ) : (
                 <>

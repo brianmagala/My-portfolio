@@ -20,6 +20,8 @@ import {
   EyeOff,
   Star,
   Award,
+  Palette,
+  Sparkles,
 } from 'lucide-react';
 import { useAuth, AdminPanelTab } from '../context/AuthContext';
 import { useLabs, LabInput } from '../context/LabsContext';
@@ -30,6 +32,7 @@ import { useProfilePicture } from '../context/ProfilePictureContext';
 import { LabItem, ProjectItem, SiteConfigSettings } from '../types';
 import { AdminLabModal } from './AdminLabModal';
 import { CertificateAdminStudio } from './CertificateAdminStudio';
+import { AppearanceStudioTab } from './AppearanceStudioTab';
 import { ElectricBorder } from './ElectricBorder';
 
 const PROJECT_CATEGORIES: ProjectItem['category'][] = [
@@ -334,6 +337,7 @@ export const AdminControlPanel: React.FC = () => {
     { id: 'labs', label: `Labs (${labs.length})`, icon: FlaskConical },
     { id: 'certificates', label: `Certificates (${certificates.length})`, icon: Award },
     { id: 'projects', label: `Projects (${allProjects.length})`, icon: FolderGit2 },
+    { id: 'appearance', label: 'Appearance & FX', icon: Palette },
     { id: 'site', label: 'Site Config', icon: Settings },
   ];
 
@@ -510,7 +514,7 @@ export const AdminControlPanel: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
                       <button
                         type="button"
                         onClick={() => {
@@ -565,6 +569,21 @@ export const AdminControlPanel: React.FC = () => {
 
                       <button
                         type="button"
+                        onClick={() => setAdminPanelTab('appearance')}
+                        className="p-4 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-[#A3E635]/60 text-left transition-all cursor-pointer group"
+                      >
+                        <div className="flex items-center justify-between mb-2">
+                          <Palette className="w-5 h-5 text-[#A3E635]" />
+                          <Sparkles className="w-4 h-4 text-slate-500 group-hover:text-[#A3E635]" />
+                        </div>
+                        <div className="text-sm font-bold text-white">Appearance & FX Studio</div>
+                        <p className="text-xs font-sans text-slate-400 mt-1">
+                          Customize profile holo shimmer, hover border colors, glow, and transitions.
+                        </p>
+                      </button>
+
+                      <button
+                        type="button"
                         onClick={() => setAdminPanelTab('site')}
                         className="p-4 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-cyan-400/60 text-left transition-all cursor-pointer group"
                       >
@@ -579,6 +598,11 @@ export const AdminControlPanel: React.FC = () => {
                       </button>
                     </div>
                   </div>
+                )}
+
+                {/* APPEARANCE & FX STUDIO TAB */}
+                {adminPanelTab === 'appearance' && (
+                  <AppearanceStudioTab onFeedback={setFeedback} />
                 )}
 
                 {/* CERTIFICATES FX STUDIO TAB */}

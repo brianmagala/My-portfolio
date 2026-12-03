@@ -4,7 +4,7 @@ type Listener = (enabled: boolean) => void;
 
 class CyberSoundBank {
   private ctx: AudioContext | null = null;
-  private enabled: boolean = true;
+  private enabled: boolean = false;
   private lastHoverAt: number = 0;
   private listeners = new Set<Listener>();
 

@@ -1,20 +1,18 @@
 import React from 'react';
-import { 
-  X, 
-  Download, 
-  Printer, 
-  FileText, 
-  Mail, 
-  MapPin, 
-  ShieldCheck, 
-  Briefcase, 
-  GraduationCap, 
-  Cpu, 
-  ExternalLink 
+import {
+  X,
+  Download,
+  Printer,
+  FileText,
+  Mail,
+  MapPin,
+  ShieldCheck,
+  Briefcase,
+  GraduationCap,
+  Cpu,
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { DEVELOPER_INFO, SKILL_CATEGORIES } from '../data/portfolioData';
-import { ElectricBorder } from './ElectricBorder';
 import { useProfilePicture } from '../context/ProfilePictureContext';
 import { useSiteConfig } from '../context/SiteConfigContext';
 import { useProjects } from '../context/ProjectsContext';
@@ -25,7 +23,7 @@ interface ResumeModalProps {
 }
 
 export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose }) => {
-  const { avatarUrl, isFullFit } = useProfilePicture();
+  const { avatarUrl, isFullFit, objectPosition } = useProfilePicture();
   const { siteConfig } = useSiteConfig();
   const { projects } = useProjects();
   if (!isOpen) return null;
@@ -35,43 +33,41 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose }) => 
   };
 
   const handleDownloadPdf = () => {
-    // Generate text/markdown file representation of the CV or trigger print as PDF
+    const skillLines = SKILL_CATEGORIES.map(
+      (cat) => `- ${cat.title}: ${cat.skills.map((s) => `${s.name} (${s.level})`).join(', ')}`
+    ).join('\n');
+
+    const projectLines = projects
+      .map((proj, idx) => `${idx + 1}. ${proj.title} (${proj.category})\n   - ${proj.description}`)
+      .join('\n');
+
     const resumeContent = `
 ========================================================================
-                 SEMAKULA BRIAN MAGALA - CURRICULUM VITAE
+               BRIAN SEMAKULA MAGALA - CURRICULUM VITAE
           ${siteConfig.operatorTitle}
           Email: ${siteConfig.contactEmail} | Location: ${siteConfig.location}
-          PGP: ${DEVELOPER_INFO.pgpFingerprint}
+          GitHub: ${siteConfig.githubUrl} | LinkedIn: ${siteConfig.linkedinUrl}
 ========================================================================
 
-PROFESSIONAL SUMMARY
+PROFILE SUMMARY
 ------------------------------------------------------------------------
 ${siteConfig.bio}
 
-CORE TECHNICAL SKILLS
+TECHNICAL SKILLS
 ------------------------------------------------------------------------
-- Languages: Java 17 (Multithreading, Sockets), Python 3.11 (Scapy, AsyncIO), PHP 8.2 (Secure Auth, MVC)
-- Cybersecurity & Networking: TCP/IP, Wireshark, Penetration Testing, Linux Hardening, iptables Firewalls
-- Web & Databases: MySQL, HTML5, CSS3, Tailwind CSS, REST APIs, Git/GitHub
+${skillLines}
 
-FEATURED ENGINEERING PROJECTS
+PRACTICAL PROJECTS
 ------------------------------------------------------------------------
-1. Multithreaded Network Packet Analyzer (Java)
-   - High-throughput sniffer capturing 45,000 pps using worker pools and raw sockets.
-2. Automated Web Vulnerability & Port Scanner (Python)
-   - Asynchronous scanner auditing ports, banners, SSL certs, and OWASP headers.
-3. Secure Enterprise Authentication System (PHP)
-   - Zero-trust authentication with Argon2id, strict anti-CSRF tokens, and OAuth 2.0.
-4. Custom Intrusion Detection Script (Python/Networking)
-   - Linux raw socket packet monitor with automated iptables quarantine.
+${projectLines}
 
-EDUCATION & CERTIFICATIONS
+EDUCATION & LEARNING TRACK
 ------------------------------------------------------------------------
-- Software Engineering & Systems Development
-- Network Security & Penetration Testing Fundamentals
-- Defensive Security Lab Certifications (TryHackMe / HackTheBox)
+- BSc in Computer Science (In Progress) — Kabale University
+- Security Platforms: TryHackMe & Hack The Box (documenting progress in public)
+- Long-Term Interests: Ethical Hacking, Hardware Security, Embedded Systems & ICS
 
-Available immediately for software engineering and cybersecurity engagements.
+${siteConfig.availability}
 ========================================================================
     `.trim();
 
@@ -79,7 +75,7 @@ Available immediately for software engineering and cybersecurity engagements.
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'Semakula_Brian_Magala_Resume.txt';
+    link.download = 'Brian_Semakula_Magala_CV.txt';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -87,203 +83,196 @@ Available immediately for software engineering and cybersecurity engagements.
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md overflow-y-auto">
-      <motion.div 
-        initial={{ opacity: 0, scale: 0.95 }}
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md overflow-y-auto">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.97 }}
         animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0, scale: 0.95 }}
+        exit={{ opacity: 0, scale: 0.97 }}
         className="max-w-4xl w-full max-h-[92vh] flex flex-col"
       >
-        <ElectricBorder color="#00F0FF" speed={1} chaos={0.12} borderRadius={16}>
-          <div className="bg-[#0F172A] border border-cyan-500/40 rounded-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden font-sans text-slate-200">
-        {/* Top Modal Controls */}
-        <div className="px-6 py-4 bg-slate-950 border-b border-cyan-500/20 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-cyan-400 font-mono text-xs font-bold">
-            <FileText className="w-4 h-4" />
-            <span>RESUME_DOCUMENT_VIEWER // SEMAKULA BRIAN MAGALA</span>
-          </div>
+        <div className="bg-[#0D1728] border border-slate-700/70 rounded-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden text-[#F8FAFC]">
+          {/* Top Modal Controls */}
+          <div className="px-6 py-4 bg-[#080E19] border-b border-slate-800 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-[#A3E635] font-mono text-xs font-semibold truncate">
+              <FileText className="w-4 h-4 shrink-0" />
+              <span className="truncate">CURRICULUM VITAE — BRIAN SEMAKULA MAGALA</span>
+            </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              onClick={handlePrint}
-              title="Print Resume"
-              className="p-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 hover:text-white hover:border-slate-500 transition-colors cursor-pointer text-xs flex items-center gap-1.5"
-            >
-              <Printer className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline font-mono">Print</span>
-            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                onClick={handlePrint}
+                title="Print Resume"
+                className="px-3 py-2 rounded-lg bg-[#111F33] border border-slate-700 text-slate-300 hover:text-white hover:border-slate-500 transition-colors cursor-pointer text-xs flex items-center gap-1.5 whitespace-nowrap"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline font-mono">Print</span>
+              </button>
 
-            <button
-              onClick={handleDownloadPdf}
-              className="px-3.5 py-2 rounded-lg bg-cyan-400 text-slate-950 font-bold font-mono text-xs hover:bg-cyan-300 transition-colors flex items-center gap-1.5 cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>Download File</span>
-            </button>
+              <button
+                onClick={handleDownloadPdf}
+                className="px-3.5 py-2 rounded-lg bg-[#A3E635] text-[#080E19] font-semibold text-xs hover:bg-[#84CC16] transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Download CV</span>
+              </button>
 
-            <button
-              onClick={onClose}
-              className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-
-        {/* Scrollable Printable Document Body */}
-        <div className="p-6 sm:p-10 overflow-y-auto space-y-8 bg-[#0B0F17] text-slate-300 text-sm">
-          
-          {/* Resume Header */}
-          <div className="border-b border-slate-800 pb-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-4">
-                <div className="relative w-16 h-16 rounded-xl bg-slate-900 border border-cyan-500/40 overflow-hidden shrink-0 shadow-[0_0_15px_rgba(0,240,255,0.25)]">
-                  <img 
-                    src={avatarUrl} 
-                    alt={DEVELOPER_INFO.name} 
-                    referrerPolicy="no-referrer"
-                    className={`w-full h-full ${isFullFit ? 'object-contain' : 'object-cover object-[center_20%]'}`}
-                  />
-                  <div className="absolute top-1 right-1 w-2 h-2 rounded-full bg-emerald-400 border border-slate-950 animate-pulse" />
-                </div>
-                <div>
-                  <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-                    {DEVELOPER_INFO.name}
-                  </h1>
-                  <p className="text-cyan-400 font-mono text-sm mt-1">
-                    {siteConfig.operatorTitle}
-                  </p>
-                </div>
-              </div>
-
-              <div className="font-mono text-xs text-slate-400 space-y-1 sm:text-right">
-                <div className="flex sm:justify-end items-center gap-1.5">
-                  <Mail className="w-3.5 h-3.5 text-cyan-400" />
-                  <a href={`mailto:${siteConfig.contactEmail}`} className="text-slate-200 hover:underline">
-                    {siteConfig.contactEmail}
-                  </a>
-                </div>
-                <div className="flex sm:justify-end items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-cyan-400" />
-                  <span>{siteConfig.location}</span>
-                </div>
-                <div className="text-emerald-400 font-bold">
-                  {siteConfig.availability}
-                </div>
-              </div>
+              <button
+                onClick={onClose}
+                aria-label="Close resume viewer"
+                className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
             </div>
           </div>
 
-          {/* Executive Summary */}
-          <div>
-            <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-cyan-400 mb-2 flex items-center gap-2">
-              <Briefcase className="w-4 h-4" /> Executive Summary
-            </h2>
-            <p className="text-slate-300 leading-relaxed text-xs sm:text-sm bg-slate-950 p-4 rounded-xl border border-slate-800/80">
-              {siteConfig.bio}
-            </p>
-          </div>
-
-          {/* Technical Matrix */}
-          <div>
-            <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-cyan-400 mb-3 flex items-center gap-2">
-              <Cpu className="w-4 h-4" /> Core Technical Stack & Matrix
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {SKILL_CATEGORIES.map((cat) => (
-                <div key={cat.categoryKey} className="bg-slate-950 p-4 rounded-xl border border-slate-800">
-                  <h3 className="font-mono text-xs font-bold text-white mb-2 text-cyan-300">
-                    {cat.title}
-                  </h3>
-                  <ul className="space-y-1.5 text-xs text-slate-300">
-                    {cat.skills.map((s) => (
-                      <li key={s.name} className="flex justify-between items-center">
-                        <span>{s.name}</span>
-                        <span className="font-mono text-[10px] text-emerald-400 font-bold">
-                          {s.proficiency}%
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Key Engineering Projects */}
-          <div>
-            <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-cyan-400 mb-3 flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4" /> Key Technical Projects
-            </h2>
-            <div className="space-y-4">
-              {projects.map((proj) => (
-                <div key={proj.id} className="bg-slate-950 p-4 rounded-xl border border-slate-800">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-1">
-                    <h3 className="font-mono font-bold text-white text-sm">
-                      {proj.title} <span className="text-cyan-400 text-xs font-normal">({proj.category})</span>
-                    </h3>
-                    <span className="text-[11px] font-mono text-emerald-400 font-semibold">
-                      {proj.statusBadge}
-                    </span>
+          {/* Scrollable Document Body */}
+          <div className="p-6 sm:p-10 overflow-y-auto space-y-8 bg-[#080E19] text-slate-300 text-sm">
+            {/* Header */}
+            <div className="border-b border-slate-800 pb-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-4">
+                  <div className="w-16 h-16 rounded-xl bg-[#111F33] border border-[#A3E635]/50 overflow-hidden shrink-0">
+                    <img
+                      src={avatarUrl}
+                      alt={DEVELOPER_INFO.name}
+                      referrerPolicy="no-referrer"
+                      style={!isFullFit ? { objectPosition } : undefined}
+                      className={`w-full h-full ${isFullFit ? 'object-contain' : 'object-cover'}`}
+                    />
                   </div>
-                  <p className="text-xs text-slate-400 mb-2">
-                    {proj.description}
-                  </p>
-                  <div className="flex flex-wrap gap-1">
-                    {proj.techStack.map((tech) => (
-                      <span key={tech} className="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-[10px] font-mono text-slate-300">
-                        {tech}
-                      </span>
-                    ))}
+                  <div>
+                    <h1 className="text-2xl sm:text-3xl font-bold text-[#F8FAFC] tracking-tight">
+                      {DEVELOPER_INFO.name}
+                    </h1>
+                    <p className="text-[#A3E635] font-mono text-xs sm:text-sm mt-1">
+                      {siteConfig.operatorTitle}
+                    </p>
                   </div>
                 </div>
-              ))}
-            </div>
-          </div>
 
-          {/* Education & Credentials */}
-          <div>
-            <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-cyan-400 mb-3 flex items-center gap-2">
-              <GraduationCap className="w-4 h-4" /> Education & Security Specialization
-            </h2>
-            <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2 text-xs">
-              <div className="flex justify-between font-bold text-white">
-                <span>Computer Science & Systems Engineering</span>
-                <span className="text-slate-400 font-mono">Completed</span>
+                <div className="font-mono text-xs text-[#94A3B8] space-y-1 sm:text-right">
+                  <div className="flex sm:justify-end items-center gap-1.5">
+                    <Mail className="w-3.5 h-3.5 text-[#22D3EE]" />
+                    <a href={`mailto:${siteConfig.contactEmail}`} className="text-[#F8FAFC] hover:text-[#A3E635] transition-colors">
+                      {siteConfig.contactEmail}
+                    </a>
+                  </div>
+                  <div className="flex sm:justify-end items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-[#22D3EE]" />
+                    <span>{siteConfig.location}</span>
+                  </div>
+                  <div className="text-[#A3E635] font-medium">
+                    {siteConfig.availability}
+                  </div>
+                </div>
               </div>
-              <p className="text-slate-400">
-                Core coursework in Data Structures & Algorithms, Network Architectures, Cryptography, Database Systems, and Operating System Internals.
+            </div>
+
+            {/* Summary */}
+            <div>
+              <h2 className="text-xs font-mono font-semibold uppercase tracking-wider text-[#22D3EE] mb-2.5 flex items-center gap-2">
+                <Briefcase className="w-4 h-4" /> Profile Summary
+              </h2>
+              <p className="text-slate-300 leading-relaxed text-xs sm:text-sm bg-[#111F33] p-4 rounded-xl border border-slate-800">
+                {siteConfig.bio}
               </p>
-              <div className="pt-2 border-t border-slate-900 text-[11px] text-emerald-400 font-mono">
-                Active Continuous Learner: TryHackMe, HackTheBox, OWASP Security Audits.
+            </div>
+
+            {/* Technical Matrix */}
+            <div>
+              <h2 className="text-xs font-mono font-semibold uppercase tracking-wider text-[#22D3EE] mb-3 flex items-center gap-2">
+                <Cpu className="w-4 h-4" /> Technical Capabilities
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {SKILL_CATEGORIES.map((cat) => (
+                  <div key={cat.categoryKey} className="bg-[#111F33] p-4 rounded-xl border border-slate-800">
+                    <h3 className="font-semibold text-xs text-[#F8FAFC] mb-2.5">
+                      {cat.title}
+                    </h3>
+                    <ul className="space-y-1.5 text-xs text-[#94A3B8]">
+                      {cat.skills.map((s) => (
+                        <li key={s.name} className="flex justify-between items-center gap-2">
+                          <span className="text-slate-200">{s.name}</span>
+                          <span className="font-mono text-[11px] text-[#A3E635] shrink-0">
+                            {s.level}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Key Engineering Projects */}
+            <div>
+              <h2 className="text-xs font-mono font-semibold uppercase tracking-wider text-[#22D3EE] mb-3 flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4" /> Practical Projects
+              </h2>
+              <div className="space-y-3">
+                {projects.map((proj) => (
+                  <div key={proj.id} className="bg-[#111F33] p-4 rounded-xl border border-slate-800">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-1">
+                      <h3 className="font-semibold text-[#F8FAFC] text-sm">
+                        {proj.title}{' '}
+                        <span className="text-[#22D3EE] font-mono text-xs font-normal">
+                          · {proj.category}
+                        </span>
+                      </h3>
+                      <span className="text-[11px] font-mono text-[#A3E635]">
+                        {proj.statusBadge}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#94A3B8] mb-2">
+                      {proj.description}
+                    </p>
+                    <p className="text-[11px] font-mono text-slate-400">
+                      {proj.techStack.join(' · ')}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Education */}
+            <div>
+              <h2 className="text-xs font-mono font-semibold uppercase tracking-wider text-[#22D3EE] mb-3 flex items-center gap-2">
+                <GraduationCap className="w-4 h-4" /> Education & Focus
+              </h2>
+              <div className="bg-[#111F33] p-4 rounded-xl border border-slate-800 space-y-2 text-xs">
+                <div className="flex justify-between font-semibold text-[#F8FAFC]">
+                  <span>Bachelor of Science in Computer Science — Kabale University</span>
+                  <span className="text-[#22D3EE] font-mono">In Progress</span>
+                </div>
+                <p className="text-[#94A3B8]">
+                  Focusing on computer networking, Linux administration, software engineering (Java, Python, PHP), ethical hacking fundamentals, and future specialization in hardware & ICS security.
+                </p>
               </div>
             </div>
           </div>
 
-        </div>
-
-        {/* Modal Footer */}
-        <div className="px-6 py-4 bg-slate-950 border-t border-slate-800 flex items-center justify-between text-xs font-mono">
-          <span className="text-slate-500 hidden sm:inline">
-            FINGERPRINT: {DEVELOPER_INFO.pgpFingerprint.substring(0, 19)}...
-          </span>
-          <div className="flex gap-3">
-            <button
-              onClick={handleDownloadPdf}
-              className="px-4 py-2 rounded-lg bg-cyan-400 text-slate-950 font-bold hover:bg-cyan-300 transition-colors"
-            >
-              Download CV Copy
-            </button>
-            <button
-              onClick={onClose}
-              className="px-4 py-2 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition-colors"
-            >
-              Close
-            </button>
+          {/* Modal Footer */}
+          <div className="px-6 py-4 bg-[#0D1728] border-t border-slate-800 flex items-center justify-between text-xs">
+            <span className="text-[#94A3B8] font-mono hidden sm:inline">
+              Kabale University · Uganda
+            </span>
+            <div className="flex gap-3 ml-auto">
+              <button
+                onClick={handleDownloadPdf}
+                className="px-4 py-2 rounded-lg bg-[#A3E635] text-[#080E19] font-semibold hover:bg-[#84CC16] transition-colors cursor-pointer whitespace-nowrap"
+              >
+                Download CV
+              </button>
+              <button
+                onClick={onClose}
+                className="px-4 py-2 rounded-lg bg-[#111F33] border border-slate-700 text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                Close
+              </button>
+            </div>
           </div>
         </div>
-        </div>
-        </ElectricBorder>
       </motion.div>
     </div>
   );

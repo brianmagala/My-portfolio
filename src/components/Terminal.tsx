@@ -6,7 +6,6 @@ import {
   Send
 } from 'lucide-react';
 import { motion } from 'motion/react';
-import confetti from 'canvas-confetti';
 import {
   DEVELOPER_INFO,
   SKILL_CATEGORIES,
@@ -60,6 +59,9 @@ const KNOWN_COMMANDS = [
   'echo',
   'clear',
   'sudo',
+  'su',
+  'exit',
+  'logout',
 ];
 
 function toSlug(raw: string): string {
@@ -106,7 +108,12 @@ export const TerminalWidget: React.FC = () => {
   const { isAdmin } = useAuth();
   const { projects } = useProjects();
   const { siteConfig } = useSiteConfig();
-  const shellPrompt = isAdmin ? 'brian@kali-sec-ops:~#' : 'guest@kali-sec-ops:~$';
+  const [isRootShell, setIsRootShell] = useState(false);
+  const shellPrompt = isRootShell
+    ? 'root@kali-sec-ops:/root#'
+    : isAdmin
+    ? 'brian@kali-sec-ops:~#'
+    : 'guest@kali-sec-ops:~$';
 
   const [history, setHistory] = useState<TerminalEntry[]>([
     {
@@ -548,6 +555,7 @@ export const TerminalWidget: React.FC = () => {
       setCommandHistory((prev) => [...prev, trimmed]);
       setHistoryPointer(-1);
 
+      const commandPrompt = shellPrompt;
       const now = new Date().toLocaleTimeString();
       const parts = trimmed.split(/\s+/);
       const firstToken = parts[0].toLowerCase();
@@ -568,9 +576,10 @@ export const TerminalWidget: React.FC = () => {
             {
               id: `${Date.now()}-${Math.random()}`,
               command: trimmed,
+              prompt: commandPrompt,
               output: [
                 'usage: sudo <command>',
-                'Try: "sudo help", "sudo labs", "sudo lab syn-flood-ids", "sudo nmap 10.10.14.22", "sudo tcpdump", "sudo iptables -L", "sudo -l", or "sudo hire".',
+                'Try: "sudo su", "sudo help", "sudo labs", "sudo lab syn-flood-ids", "sudo nmap 10.10.14.22", "sudo tcpdump", "sudo iptables -L", "sudo -l", or "sudo hire".',
               ],
               type: 'system',
               timestamp: now,
@@ -583,9 +592,20 @@ export const TerminalWidget: React.FC = () => {
         args = firstArgs.slice(1);
       }
 
+      const hasElevatedPrivs = usedSudo || isRootShell;
+
       if (usedSudo && effectiveCommand === '-l') {
         outputType = 'system';
-        outputResult = isAdmin
+        outputResult = isRootShell
+          ? [
+              'Matching Defaults entries for root on kali-sec-ops:',
+              '    env_reset, secure_path=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin',
+              '',
+              'User root may run the following commands on kali-sec-ops:',
+              '    (ALL : ALL) NOPASSWD: ALL',
+              '    Note: Simulated browser sandbox root shell (Firestore admin writes require Firebase Auth).',
+            ]
+          : isAdmin
           ? [
               'Matching Defaults entries for brian on kali-sec-ops:',
               '    env_reset, mail_badpass, secure_path=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin',
@@ -599,22 +619,78 @@ export const TerminalWidget: React.FC = () => {
               '    env_reset, sandbox_readonly, seccomp_filter',
               '',
               'User guest may run the following commands on kali-sec-ops:',
-              '    (root) NOPASSWD: /usr/bin/help, /usr/bin/labs, /usr/bin/lab',
+              '    (root) NOPASSWD: /usr/bin/su, /usr/bin/help, /usr/bin/labs, /usr/bin/lab',
               '    (root) NOPASSWD: /usr/bin/nmap, /usr/sbin/tcpdump, /usr/sbin/iptables, /usr/bin/nikto',
               '    (root) NOPASSWD: /usr/bin/ping, /usr/bin/traceroute, /usr/local/bin/hire',
             ];
+      } else if (usedSudo && (effectiveCommand === '-i' || effectiveCommand === '-s')) {
+        setIsRootShell(true);
+        outputType = 'success';
+        outputResult = [
+          `[sudo] sandbox elevation: ${isAdmin ? 'brian' : 'guest'} -> root (uid=0)`,
+          'root@kali-sec-ops:/root# Interactive root sandbox shell initialized.',
+          'Note: Browser sandbox elevation only; Firestore admin data remains protected by Firebase Auth.',
+          'Type "whoami", "id", "pwd", or "exit" to return to standard user shell.',
+        ];
       } else if (
         usedSudo &&
-        ['su', 'rm', 'chmod', 'chown', 'passwd', 'useradd', 'dd', 'mkfs'].includes(
+        ['rm', 'chmod', 'chown', 'passwd', 'useradd', 'dd', 'mkfs'].includes(
           effectiveCommand
         )
       ) {
         outputType = 'error';
         outputResult = isAdmin
           ? `kali-sec-ops: '${trimmed}' blocked in browser shell. Use the Admin UI controls to manage labs or profile settings.`
-          : `[sudo] permission denied for guest: visitor sandbox is read-only. Only the main admin (brianmagala80@gmail.com) holds modification clearance.`;
+          : `[sudo] permission denied for ${isRootShell ? 'root (sandbox)' : 'guest'}: destructive filesystem commands are disabled in the browser sandbox.`;
       } else {
         switch (effectiveCommand) {
+          case 'su': {
+            const targetUser = args.find((a) => a !== '-' && !a.startsWith('-'))?.toLowerCase();
+            if (targetUser && targetUser !== 'root') {
+              if (targetUser === 'guest' || (targetUser === 'brian' && isAdmin)) {
+                setIsRootShell(false);
+                outputType = 'system';
+                outputResult = `Switched shell session to ${targetUser}.`;
+              } else {
+                outputType = 'error';
+                outputResult = `su: user ${targetUser} does not exist or requires admin sign-in.`;
+              }
+            } else if (hasElevatedPrivs) {
+              if (isRootShell) {
+                outputType = 'system';
+                outputResult = 'Already running in root sandbox shell (uid=0). Type "exit" to drop privileges.';
+              } else {
+                setIsRootShell(true);
+                outputType = 'success';
+                outputResult = [
+                  `[sudo] sandbox elevation: ${isAdmin ? 'brian' : 'guest'} -> root (uid=0)`,
+                  'root@kali-sec-ops:/root# Interactive root sandbox shell initialized.',
+                  'Note: Browser sandbox elevation only; Firestore admin data remains protected by Firebase Auth.',
+                  'Type "whoami", "id", "pwd", or "exit" to return to standard user shell.',
+                ];
+              }
+            } else {
+              outputType = 'error';
+              outputResult = `su: Authentication failure. Run "sudo su" to elevate the sandbox shell.`;
+            }
+            break;
+          }
+
+          case 'exit':
+          case 'logout':
+            if (isRootShell) {
+              setIsRootShell(false);
+              outputType = 'system';
+              outputResult = [
+                'exit',
+                `Returned to ${isAdmin ? 'brian@kali-sec-ops' : 'guest@kali-sec-ops'} standard shell.`,
+              ];
+            } else {
+              outputType = 'system';
+              outputResult = 'Standard browser sandbox shell remains active. Type "clear" to reset output.';
+            }
+            break;
+
           case 'help':
           case 'man':
             outputResult = TERMINAL_HELP;
@@ -794,7 +870,7 @@ export const TerminalWidget: React.FC = () => {
               effectiveCommand === 'll' ||
               args.some((a) => a.startsWith('-') && a.includes('l'));
             const pathArg = args.find((a) => !a.startsWith('-'))?.toLowerCase() || '';
-            const owner = isAdmin ? 'brian' : 'guest';
+            const owner = isRootShell ? 'root' : isAdmin ? 'brian' : 'guest';
 
             if (pathArg.includes('project')) {
               if (projects.length === 0) {
@@ -1016,7 +1092,7 @@ export const TerminalWidget: React.FC = () => {
                   skill.name.toLowerCase().includes(needle) ||
                   skill.description.toLowerCase().includes(needle)
                 ) {
-                  matches.push(`skills.db: [${skill.name} ${skill.proficiency}%] ${skill.description}`);
+                  matches.push(`skills.db: [${skill.name} · ${skill.level}] ${skill.description}`);
                 }
               });
             });
@@ -1043,7 +1119,7 @@ export const TerminalWidget: React.FC = () => {
               'root       312  0.3  1.4 184220 28410 ?        Ssl  05:24   0:14 python3 /opt/sec/ids_engine.py --daemon',
               'root       408  0.1  0.8  96410 16200 ?        Ss   05:24   0:03 nginx: master process /usr/sbin/nginx',
               'root       519  0.2  2.1 412040 42100 ?        Sl   05:24   0:09 java -jar /opt/sec/packet-analyzer.jar',
-              `${isAdmin ? 'brian' : 'guest'}     842  0.0  0.3  14820  5410 pts/0    Rs+  ${now.slice(0, 5)}   0:00 zsh`,
+              `${isRootShell ? 'root' : isAdmin ? 'brian' : 'guest'}     842  0.0  0.3  14820  5410 pts/0    Rs+  ${now.slice(0, 5)}   0:00 zsh`,
             ];
             break;
 
@@ -1069,7 +1145,9 @@ export const TerminalWidget: React.FC = () => {
             break;
 
           case 'pwd':
-            outputResult = isAdmin
+            outputResult = isRootShell
+              ? '/root'
+              : isAdmin
               ? '/root/kali-sec-ops'
               : '/home/guest/kali-sec-ops';
             break;
@@ -1080,7 +1158,9 @@ export const TerminalWidget: React.FC = () => {
             break;
 
           case 'id':
-            outputResult = isAdmin
+            outputResult = isRootShell
+              ? 'uid=0(root) gid=0(root) groups=0(root),27(sudo),1337(sec-sandbox)'
+              : isAdmin
               ? 'uid=0(brian) gid=0(sec-ops) groups=0(root),27(sudo),1000(admin)'
               : 'uid=1000(guest) gid=1000(visitor) groups=1000(visitor),1337(sec-sandbox)';
             break;
@@ -1099,11 +1179,14 @@ export const TerminalWidget: React.FC = () => {
 
           case 'skills':
             outputResult = [
-              '=== SEMAKULA BRIAN MAGALA // TECHNICAL CAPABILITIES ===',
-              '• CORE LANGUAGES: Java (92%), Python (90%), PHP (86%)',
-              '• CYBER & NETWORKING: TCP/IP (94%), Wireshark (88%), Pen Testing (85%), Linux (90%), Firewalls (87%)',
-              '• WEB & DATABASES: MySQL (89%), HTML/CSS (92%), Tailwind CSS (91%), REST APIs (90%), Git (88%)',
-              'Status: All competencies benchmarked for high-throughput and zero-trust security.',
+              '=== BRIAN SEMAKULA MAGALA // TECHNICAL CAPABILITIES ===',
+              ...SKILL_CATEGORIES.map(
+                (cat) =>
+                  `• ${cat.title.toUpperCase()}: ${cat.skills
+                    .map((s) => `${s.name} (${s.level})`)
+                    .join(', ')}`
+              ),
+              'Note: Experience labels reflect verified hands-on practice (Learning, Developing, Practicing, Demonstrated).',
             ];
             break;
 
@@ -1145,7 +1228,7 @@ export const TerminalWidget: React.FC = () => {
             break;
 
           case 'hire':
-            if (usedSudo) {
+            if (hasElevatedPrivs) {
               outputType = 'success';
               outputResult = [
                 '===========================================================',
@@ -1154,27 +1237,19 @@ export const TerminalWidget: React.FC = () => {
                 `Candidate: ${DEVELOPER_INFO.name}`,
                 `Status: ${siteConfig.availability}`,
                 `Direct Contact: ${siteConfig.contactEmail}`,
-                'Deploying recruiter celebration sequence...',
+                'Opening direct contact details...',
               ];
-              try {
-                confetti({
-                  particleCount: 100,
-                  spread: 70,
-                  origin: { y: 0.6 },
-                  colors: ['#00F0FF', '#10B981', '#ffffff'],
-                });
-              } catch {
-                // Safe fallback
-              }
               setShowHiredModal(true);
             } else {
               outputType = 'error';
-              outputResult = `hire: permission denied. Run 'sudo hire' to unlock fast-track recruiter access.`;
+              outputResult = `hire: permission denied. Run 'sudo su' or 'sudo hire' to unlock fast-track recruiter access.`;
             }
             break;
 
           case 'whoami':
-            outputResult = isAdmin
+            outputResult = isRootShell
+              ? 'root (simulated sandbox root shell — UID 0; type "exit" to drop)'
+              : isAdmin
               ? 'brian (Main Admin — brianmagala80@gmail.com) [CLEARANCE: FULL]'
               : 'guest@kali-sec-ops [UID: 1000, ROLE: Read-Only Visitor Sandbox]';
             break;
@@ -1248,6 +1323,7 @@ export const TerminalWidget: React.FC = () => {
       const newEntry: TerminalEntry = {
         id: `${Date.now()}-${Math.random()}`,
         command: trimmed,
+        prompt: commandPrompt,
         output: outputResult,
         type: outputType,
         timestamp: now,
@@ -1264,10 +1340,12 @@ export const TerminalWidget: React.FC = () => {
       formatLabInterpretation,
       isAdmin,
       isMatrixMode,
+      isRootShell,
       labs,
       projects,
       resolveVirtualFile,
       runSimulatedPing,
+      shellPrompt,
       siteConfig,
     ]
   );
@@ -1361,6 +1439,7 @@ export const TerminalWidget: React.FC = () => {
 
   const quickCommands = [
     'sudo help',
+    isRootShell ? 'exit' : 'sudo su',
     'ls /projects',
     featuredProjectCmd,
     'ping sec-ops.local',
@@ -1372,55 +1451,54 @@ export const TerminalWidget: React.FC = () => {
   ];
 
   return (
-    <section id="terminal" className="py-24 relative bg-[#0B0F17] cyber-grid">
+    <section id="terminal" className="fx-section py-20 relative bg-[#080E19] border-t border-slate-800/70">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Section Header */}
         <motion.div 
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-50px' }}
-          transition={{ duration: 0.5 }}
+          transition={{ duration: 0.45 }}
           className="flex flex-col items-center text-center mb-10"
         >
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950/40 border border-cyan-500/30 text-xs font-mono text-cyan-400 mb-3">
-            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-            <span>04 // KALI_INTERACTIVE_SHELL</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight mb-4">
-            Kali Sec-Ops <span className="text-cyan-400">Terminal CLI</span>
+          <span className="text-xs font-mono uppercase tracking-[0.2em] text-[#22D3EE] mb-2">
+            Interactive Shell
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-bold text-[#F8FAFC] tracking-tight mb-3">
+            Security Operations <span className="text-[#A3E635]">Terminal</span>
           </h2>
-          <p className="text-slate-400 max-w-xl text-base">
-            Run Linux utilities (<span className="text-cyan-300 font-mono">cat</span>, <span className="text-cyan-300 font-mono">ping</span>, <span className="text-cyan-300 font-mono">grep</span>, <span className="text-cyan-300 font-mono">ls</span>), inspect <span className="text-cyan-300 font-mono">sudo</span> tools, and interpret published security labs directly in the shell.
+          <p className="text-[#94A3B8] max-w-xl text-sm sm:text-base">
+            Inspect projects, security labs, and capabilities with familiar Linux commands (<code className="text-[#22D3EE] font-mono">cat</code>, <code className="text-[#22D3EE] font-mono">ping</code>, <code className="text-[#22D3EE] font-mono">grep</code>, <code className="text-[#22D3EE] font-mono">ls</code>) and <code className="text-[#A3E635] font-mono">sudo</code> tools.
           </p>
         </motion.div>
 
         {/* Terminal Window Container */}
         <motion.div 
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-50px' }}
-          transition={{ duration: 0.6 }}
-          className={`rounded-2xl border ${
-            isMatrixMode ? 'border-emerald-500/80 shadow-[0_0_35px_rgba(16,185,129,0.3)]' : 'border-cyan-500/30 shadow-[0_0_35px_rgba(0,240,255,0.15)]'
-          } bg-[#0A0E17]/95 overflow-hidden backdrop-blur-xl flex flex-col`}
+          transition={{ duration: 0.5 }}
+          className={`fx-card rounded-2xl border ${
+            isMatrixMode
+              ? 'border-[#A3E635]/60 shadow-[0_12px_40px_rgba(163,230,53,0.12)]'
+              : 'border-slate-800 shadow-[0_16px_44px_rgba(4,9,18,0.65)]'
+          } bg-[#0D1728] overflow-hidden flex flex-col`}
         >
           {/* Terminal Window Header Bar */}
-          <div className="px-4 py-3 bg-slate-950 border-b border-slate-800/80 flex items-center justify-between select-none">
-            {/* Window Controls */}
+          <div className="px-4 py-3 bg-[#080E19] border-b border-slate-800 flex items-center justify-between select-none">
             <div className="flex items-center gap-2">
-              <span className="w-3 h-3 rounded-full bg-rose-500/80 hover:bg-rose-500 cursor-pointer inline-block" />
-              <span className="w-3 h-3 rounded-full bg-amber-500/80 hover:bg-amber-500 cursor-pointer inline-block" />
-              <span className="w-3 h-3 rounded-full bg-emerald-500/80 hover:bg-emerald-500 cursor-pointer inline-block" />
-              <span className="ml-2 text-xs font-mono text-slate-400 hidden sm:inline">
+              <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80 inline-block" />
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80 inline-block" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#A3E635]/80 inline-block" />
+              <span className="ml-2 text-xs font-mono text-[#94A3B8] hidden sm:inline">
                 zsh — {shellPrompt}
               </span>
             </div>
 
-            {/* Quick Actions in Header */}
             <div className="flex items-center gap-2 text-xs font-mono">
               <span
-                className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] bg-slate-900 border border-cyan-500/30 text-cyan-300"
+                className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] bg-[#111F33] border border-slate-700/80 text-[#22D3EE]"
                 title="Press Ctrl+K anywhere to jump & focus terminal"
               >
                 Ctrl+K
@@ -1430,13 +1508,20 @@ export const TerminalWidget: React.FC = () => {
                   clearScheduledTimers();
                   setHistory([]);
                 }}
-                title="Clear screen"
-                className="p-1 rounded text-slate-400 hover:text-cyan-400 transition-colors cursor-pointer"
+                title="Clear terminal output"
+                aria-label="Clear terminal output"
+                className="p-1.5 rounded text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#111F33] transition-colors cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
-              <span className="px-2 py-0.5 rounded text-[10px] bg-slate-900 border border-slate-800 text-emerald-400">
-                KALI_SANDBOX
+              <span
+                className={`px-2 py-0.5 rounded text-[11px] bg-[#111F33] border ${
+                  isRootShell
+                    ? 'border-rose-500/40 text-rose-400'
+                    : 'border-[#A3E635]/25 text-[#A3E635]'
+                }`}
+              >
+                {isRootShell ? 'root@kali' : 'Kali Sandbox'}
               </span>
             </div>
           </div>
@@ -1445,46 +1530,53 @@ export const TerminalWidget: React.FC = () => {
           <div 
             ref={terminalBodyRef}
             onClick={() => inputRef.current?.focus()}
-            className={`p-4 sm:p-6 font-mono text-xs sm:text-sm h-96 overflow-y-auto cursor-text ${
-              isMatrixMode ? 'text-emerald-400' : 'text-slate-300'
+            className={`p-4 sm:p-5 font-mono text-xs sm:text-sm h-80 sm:h-96 overflow-y-auto cursor-text bg-[#09101D] ${
+              isMatrixMode ? 'text-[#A3E635]' : 'text-slate-200'
             }`}
           >
-            {/* Render Output History */}
             <div className="space-y-3">
-              {history.map((entry) => (
-                <div key={entry.id} className="space-y-1">
-                  {/* The Executed Command Line */}
-                  {entry.type !== 'system' && (
-                    <div className="flex items-center gap-2 text-cyan-400 font-semibold">
-                      <span className="text-emerald-400">{shellPrompt}</span>
-                      <span>{entry.command}</span>
-                    </div>
-                  )}
-
-                  {/* The Command Output */}
-                  <div className={`leading-relaxed ${
-                    entry.type === 'error' ? 'text-rose-400' :
-                    entry.type === 'success' ? 'text-emerald-300 font-semibold' :
-                    entry.type === 'system' ? 'text-cyan-300/80' :
-                    'text-slate-300'
-                  }`}>
-                    {Array.isArray(entry.output) ? (
-                      entry.output.map((line, idx) => (
-                        <div key={idx} className="whitespace-pre-wrap">
-                          {line}
-                        </div>
-                      ))
-                    ) : (
-                      <div className="whitespace-pre-wrap">{entry.output}</div>
+              {history.map((entry) => {
+                const entryPrompt = entry.prompt ?? shellPrompt;
+                const isRootPrompt = entryPrompt.startsWith('root@');
+                return (
+                  <div key={entry.id} className="space-y-1">
+                    {entry.type !== 'system' && (
+                      <div className="flex items-center gap-2 text-[#22D3EE] font-semibold">
+                        <span className={isRootPrompt ? 'text-rose-400' : 'text-[#A3E635]'}>
+                          {entryPrompt}
+                        </span>
+                        <span className="break-all">{entry.command}</span>
+                      </div>
                     )}
+
+                    <div className={`leading-relaxed ${
+                      entry.type === 'error' ? 'text-rose-400' :
+                      entry.type === 'success' ? 'text-[#A3E635]' :
+                      entry.type === 'system' ? 'text-[#22D3EE]/90' :
+                      'text-[#94A3B8]'
+                    }`}>
+                      {Array.isArray(entry.output) ? (
+                        entry.output.map((line, idx) => (
+                          <div key={idx} className="whitespace-pre-wrap">
+                            {line}
+                          </div>
+                        ))
+                      ) : (
+                        <div className="whitespace-pre-wrap">{entry.output}</div>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             {/* Interactive Prompt Input */}
-            <div className="flex items-center gap-2 mt-4 pt-2 border-t border-slate-800/60">
-              <span className="text-emerald-400 font-bold shrink-0 font-mono text-xs sm:text-sm">
+            <div className="flex items-center gap-2 mt-4 pt-2.5 border-t border-slate-800/80">
+              <span
+                className={`${
+                  isRootShell ? 'text-rose-400' : 'text-[#A3E635]'
+                } font-semibold shrink-0 font-mono text-xs sm:text-sm`}
+              >
                 {shellPrompt}
               </span>
               <input
@@ -1495,14 +1587,15 @@ export const TerminalWidget: React.FC = () => {
                 onChange={(e) => setInputVal(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="Type command ('sudo help', 'cat /projects/...', 'ping sec-ops.local', 'grep Python')..."
-                className="w-full bg-transparent text-white font-mono text-xs sm:text-sm focus:outline-none placeholder:text-slate-600"
+                className="w-full bg-transparent text-[#F8FAFC] font-mono text-xs sm:text-sm focus:outline-none placeholder:text-slate-600"
                 autoComplete="off"
                 spellCheck="false"
               />
               <button
                 onClick={() => executeCommand(inputVal)}
-                className="shrink-0 p-1.5 rounded bg-cyan-400/20 text-cyan-300 hover:bg-cyan-400 hover:text-slate-950 transition-colors cursor-pointer"
+                className="shrink-0 p-1.5 rounded-md bg-[#A3E635]/15 text-[#A3E635] hover:bg-[#A3E635] hover:text-[#080E19] transition-colors cursor-pointer"
                 title="Execute command"
+                aria-label="Execute command"
               >
                 <CornerDownLeft className="w-3.5 h-3.5" />
               </button>
@@ -1510,73 +1603,73 @@ export const TerminalWidget: React.FC = () => {
           </div>
 
           {/* Quick-Command Suggestion Chips Bar */}
-          <div className="px-4 py-2.5 bg-slate-950/90 border-t border-slate-800/80 flex flex-wrap items-center gap-2 text-xs font-mono">
-            <span className="text-slate-500 text-[11px]">Quick Commands:</span>
+          <div className="px-4 py-2.5 bg-[#080E19] border-t border-slate-800 flex flex-wrap items-center gap-2 text-xs font-mono">
+            <span className="text-[#94A3B8] text-[11px]">Quick commands:</span>
             {quickCommands.map((qCmd) => (
               <button
                 key={qCmd}
                 onClick={() => executeCommand(qCmd)}
-                className="px-2.5 py-1 rounded bg-slate-900 border border-slate-700/80 text-cyan-300 hover:bg-cyan-950/50 hover:border-cyan-400 transition-all text-[11px] cursor-pointer"
+                className="px-2.5 py-1 rounded-md bg-[#111F33] border border-slate-700/80 text-[#94A3B8] hover:text-[#A3E635] hover:border-[#A3E635]/50 transition-colors text-[11px] whitespace-nowrap cursor-pointer"
               >
-                ${qCmd}
+                {qCmd}
               </button>
             ))}
           </div>
         </motion.div>
 
-        {/* Easter Egg Modal for `sudo hire` */}
+        {/* Modal for `sudo hire` */}
         {showHiredModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#080E19]/85 backdrop-blur-md">
             <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
+              initial={{ opacity: 0, scale: 0.94 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="bg-[#0F172A] border border-emerald-500 rounded-2xl max-w-md w-full p-6 shadow-2xl relative font-mono text-center"
+              className="bg-[#111F33] border border-[#A3E635]/40 rounded-2xl max-w-md w-full p-6 shadow-2xl relative text-center"
             >
-              <div className="w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-400 mx-auto flex items-center justify-center text-emerald-400 mb-4 shadow-lg shadow-emerald-900/50">
+              <div className="w-12 h-12 rounded-xl bg-[#A3E635]/15 border border-[#A3E635]/40 mx-auto flex items-center justify-center text-[#A3E635] mb-4">
                 <CheckCircle2 className="w-6 h-6" />
               </div>
 
-              <h3 className="text-xl font-bold text-white mb-1">
-                Root Access Granted!
+              <h3 className="text-xl font-bold text-[#F8FAFC] mb-1">
+                Direct Contact Unlocked
               </h3>
-              <p className="text-xs text-emerald-400 font-mono mb-4">
-                [FAST-TRACK HIRING PIPELINE UNLOCKED]
+              <p className="text-xs text-[#A3E635] font-mono mb-4">
+                Priority Recruiter & Collaboration Info
               </p>
 
-              <p className="text-xs text-slate-300 font-sans leading-relaxed mb-6">
-                Thank you for triggering the recruiter priority flag. Semakula Brian Magala is actively exploring new software engineering and cybersecurity challenges.
+              <p className="text-sm text-[#94A3B8] leading-relaxed mb-6">
+                Brian Semakula Magala is open to cybersecurity internships, security laboratory collaborations, and entry-level engineering opportunities.
               </p>
 
-              <div className="bg-slate-950 p-3.5 rounded-xl border border-slate-800 text-left text-xs mb-6 space-y-2">
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Direct Email:</span>
-                  <a href={`mailto:${siteConfig.contactEmail}`} className="text-cyan-400 font-bold hover:underline">
+              <div className="bg-[#0D1728] p-3.5 rounded-xl border border-slate-800 text-left text-xs mb-6 space-y-2.5">
+                <div className="flex justify-between gap-2">
+                  <span className="text-[#94A3B8]">Direct Email:</span>
+                  <a href={`mailto:${siteConfig.contactEmail}`} className="text-[#22D3EE] font-semibold hover:underline break-all">
                     {siteConfig.contactEmail}
                   </a>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Availability:</span>
-                  <span className="text-emerald-400 font-bold">{siteConfig.availability}</span>
+                <div className="flex justify-between gap-2">
+                  <span className="text-[#94A3B8]">Availability:</span>
+                  <span className="text-[#A3E635] font-semibold text-right">{siteConfig.availability}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Target Roles:</span>
-                  <span className="text-white">Software Dev / Cyber Specialist</span>
+                <div className="flex justify-between gap-2">
+                  <span className="text-[#94A3B8]">Focus:</span>
+                  <span className="text-[#F8FAFC] text-right">CS Student & Ethical Hacking</span>
                 </div>
               </div>
 
               <div className="flex gap-3">
                 <a
-                  href={`mailto:${siteConfig.contactEmail}?subject=Hiring%20Inquiry%20-%20Semakula%20Brian%20Magala`}
-                  className="flex-1 py-2.5 rounded-lg bg-emerald-400 text-slate-950 font-bold text-xs hover:bg-emerald-300 transition-colors flex items-center justify-center gap-1.5"
+                  href={`mailto:${siteConfig.contactEmail}?subject=Opportunity%20-%20Brian%20Semakula%20Magala`}
+                  className="flex-1 py-2.5 rounded-lg bg-[#A3E635] text-[#080E19] font-semibold text-xs hover:bg-[#84CC16] transition-colors flex items-center justify-center gap-1.5"
                 >
                   <Send className="w-3.5 h-3.5" />
-                  <span>Send Direct Email</span>
+                  <span>Send Email</span>
                 </a>
                 <button
                   onClick={() => setShowHiredModal(false)}
-                  className="px-4 py-2.5 rounded-lg bg-slate-800 text-slate-300 font-bold text-xs hover:bg-slate-700 transition-colors"
+                  className="px-4 py-2.5 rounded-lg bg-[#0D1728] border border-slate-700 text-[#94A3B8] hover:text-[#F8FAFC] font-semibold text-xs transition-colors cursor-pointer"
                 >
-                  Dismiss
+                  Close
                 </button>
               </div>
             </motion.div>

@@ -1,38 +1,44 @@
-import { SkillCategory, ProjectItem, LabItem, CertificateItem } from '../types';
+import { SkillCategory, ProjectItem, LabItem, CertificateItem, LabCategory } from '../types';
+import packetAnalyzerImg from '../assets/images/project_packet_analyzer_1796304319594.jpg';
+import portScannerImg from '../assets/images/project_port_scanner_1796304319873.jpg';
+import secureAuthImg from '../assets/images/project_secure_auth_1796304322266.jpg';
+import idsDefenseImg from '../assets/images/project_ids_defense_1796304322178.jpg';
 
 export const DEVELOPER_INFO = {
-  name: 'SEMAKULA BRIAN MAGALA',
+  name: 'BRIAN SEMAKULA MAGALA',
   shortName: 'Brian Magala',
   handle: 'brian@sec-ops',
-  title: 'Software Developer & Cybersecurity Specialist',
+  title: 'Cybersecurity Enthusiast | Future Security Professional',
   email: 'brianmagala80@gmail.com',
-  location: 'Kampala, UG / Remote Global',
-  availability: 'Open for Roles & Security Audits',
-  pgpFingerprint: '4A7B 89F1 20C4 E590 B6A3 78D2 931C F820 E194 B58A',
-  systemStatus: 'Available for Hire 🟢',
+  location: 'Kabale / Kampala, Uganda',
+  availability: 'Open to internships & security collaborations',
+  pgpFingerprint: 'Not published yet (PGP key planned)',
+  systemStatus: 'Learning in Public',
   avatar: '/brian_profile.jpg',
   roles: [
-    'Java Developer',
-    'Python Automation',
-    'PHP Web Dev',
-    'Cybersecurity & Networking',
+    'Computer Science Student',
+    'Ethical Hacking Learner',
+    'Java & Python Developer',
+    'Hardware & ICS Explorer',
   ],
   specializations: [
-    'Java',
-    'Python',
     'Cybersecurity',
-    'PHP',
-    'Network Security',
-    'Linux Hardening',
+    'Ethical Hacking',
     'Penetration Testing',
+    'Networking',
+    'Linux',
+    'Hardware Security',
+    'Embedded Systems',
+    'IP Camera Security',
+    'Industrial Control Systems Security',
   ],
-  bio: 'Systems developer & cybersecurity specialist building high-throughput backends and resilient network defenses in Java, Python, and PHP.',
-  philosophy: 'Security is an intrinsic architectural property of robust software engineering.',
+  bio: 'I am a Computer Science student at Kabale University passionate about cybersecurity, ethical hacking, networking and exploring how technology can be secured. I document my learning journey through practical projects, cybersecurity laboratories and continuous experimentation, with long-term ambitions in hardware, IP camera, and industrial control systems (PLC/ICS) security.',
+  philosophy: 'Security is an intrinsic architectural property of robust software and hardware engineering.',
   stats: [
-    { label: 'Core Languages', value: 'Java • Python • PHP' },
-    { label: 'Security Focus', value: 'Defense & Offense' },
-    { label: 'Protocols', value: 'TCP/IP, UDP, DNS, TLS' },
-    { label: 'Status', value: 'Available for Hire' },
+    { label: 'Institution', value: 'Kabale University (BSc CS)' },
+    { label: 'Core Stack', value: 'Java • Python • PHP • Linux' },
+    { label: 'Security Focus', value: 'Ethical Hacking & Networking' },
+    { label: 'Long-Term Track', value: 'Hardware, Embedded & ICS' },
   ],
   socials: {
     github: 'https://github.com/brianmagala',
@@ -46,121 +52,323 @@ export const DEVELOPER_INFO = {
 
 export const SKILL_CATEGORIES: SkillCategory[] = [
   {
-    title: 'Languages',
-    categoryKey: 'languages',
+    title: 'Networking and Infrastructure',
+    categoryKey: 'networking',
+    icon: 'Network',
+    description: 'Packet inspection, protocol mechanics, subnetting, and stateful host firewalling.',
+    skills: [
+      {
+        name: 'TCP/IP & Subnetting',
+        level: 'Practicing',
+        description: 'Three-way handshakes, socket lifecycles, CIDR subnetting, DNS resolution, and packet routing.',
+        tags: ['TCP/IP', 'CIDR', 'DNS', 'Routing'],
+      },
+      {
+        name: 'Firewalls & iptables',
+        level: 'Practicing',
+        description: 'Kernel netfilter chains, stateful conntrack policies, UFW rules, and automated IP quarantine.',
+        tags: ['iptables', 'nftables', 'UFW', 'Conntrack'],
+      },
+      {
+        name: 'Network Architecture & Protocols',
+        level: 'Developing',
+        description: 'Understanding OSI/TCP layers, HTTP/HTTPS, TLS handshakes, SSH tunneling, and Cisco/Huawei datacom basics.',
+        tags: ['TLS/SSL', 'SSH', 'HTTP', 'Datacom'],
+      },
+    ],
+  },
+  {
+    title: 'Linux and Operating Systems',
+    categoryKey: 'linux',
+    icon: 'Terminal',
+    description: 'Daily Linux lab workflows, shell automation, permissions, and system hardening.',
+    skills: [
+      {
+        name: 'Linux CLI & Kali Environment',
+        level: 'Practicing',
+        description: 'Kali Linux and Ubuntu VM administration, file permissions, service management, and syslog inspection.',
+        tags: ['Kali Linux', 'Ubuntu', 'systemd', 'Permissions'],
+      },
+      {
+        name: 'Bash Scripting & Shell Tooling',
+        level: 'Developing',
+        description: 'Writing POSIX shell utilities, log parsers, process pipelines, and OverTheWire Bandit exercises.',
+        tags: ['Bash', 'CLI Pipelines', 'Cron', 'Text Processing'],
+      },
+      {
+        name: 'Windows & Active Directory Basics',
+        level: 'Learning',
+        description: 'Studying Windows authentication flows, privilege boundaries, and domain architecture fundamentals.',
+        tags: ['Active Directory', 'PowerShell', 'RBAC'],
+      },
+    ],
+  },
+  {
+    title: 'Programming and Automation',
+    categoryKey: 'programming',
     icon: 'Code2',
-    description: 'Core languages for concurrent systems, automation, and backend architectures.',
+    description: 'Building concurrent network tools, security scripts, and hardened web applications.',
     skills: [
       {
-        name: 'Java',
-        proficiency: 92,
-        level: 'Advanced',
-        description: 'Concurrency, socket programming, multithreading & JVM optimization.',
-        tags: ['Multithreading', 'Sockets', 'OOP', 'JVM'],
+        name: 'Java & Concurrent Sockets',
+        level: 'Demonstrated',
+        description: 'Multithreaded producer-consumer pipelines, raw socket capture, and thread-safe ring buffers.',
+        tags: ['Java 17', 'Multithreading', 'Sockets', 'JVM'],
       },
       {
-        name: 'Python',
-        proficiency: 90,
-        level: 'Advanced',
-        description: 'Security automation, Scapy packet manipulation & AsyncIO scanners.',
-        tags: ['Scapy', 'AsyncIO', 'Automation', 'Penetration Testing'],
+        name: 'Python Security Automation',
+        level: 'Practicing',
+        description: 'AsyncIO reconnaissance utilities, Scapy raw packet parsing, and automated host defense scripts.',
+        tags: ['Python 3.11', 'Scapy', 'AsyncIO', 'Automation'],
       },
       {
-        name: 'PHP',
-        proficiency: 86,
-        level: 'Proficient',
-        description: 'Hardened MVC backends, OAuth 2.0 & Argon2id authentication.',
-        tags: ['Secure Auth', 'OAuth 2.0', 'CSRF Defense', 'Argon2id'],
+        name: 'PHP & Relational Databases',
+        level: 'Demonstrated',
+        description: 'Hardened PHP 8.2 backends, MySQL prepared statements, Argon2id hashing, and MVC REST endpoints.',
+        tags: ['PHP 8.2', 'MySQL', 'REST APIs', 'Git'],
       },
     ],
   },
   {
-    title: 'Cybersecurity & Networking',
-    categoryKey: 'cybersecurity',
-    icon: 'ShieldCheck',
-    description: 'Packet inspection, network architecture, and host defense.',
+    title: 'Ethical Hacking',
+    categoryKey: 'ethical_hacking',
+    icon: 'Crosshair',
+    description: 'Structured reconnaissance, enumeration, vulnerability discovery, and lab write-ups.',
     skills: [
       {
-        name: 'TCP/IP',
-        proficiency: 94,
-        level: 'Core Specialty',
-        description: 'Handshakes, socket lifecycles, window sizing & subnet routing.',
-        tags: ['Packet Analysis', 'Subnetting', 'Routing'],
+        name: 'Nmap & Service Enumeration',
+        level: 'Practicing',
+        description: 'SYN stealth scans, service version detection, NSE scripts, and banner grabbing on authorized lab ranges.',
+        tags: ['Nmap', 'Banner Grabbing', 'Port Recon', 'NSE'],
       },
       {
-        name: 'Wireshark',
-        proficiency: 88,
-        level: 'Advanced',
-        description: 'Deep packet inspection, pcap dissections & anomaly detection.',
-        tags: ['PCAP Analysis', 'Display Filters', 'Packet Forensics'],
+        name: 'Penetration Testing Methodology',
+        level: 'Learning',
+        description: 'Practicing structured scoping, enumeration, exploitation workflows, and documented remediation notes.',
+        tags: ['TryHackMe', 'HTB Starting Point', 'Recon', 'Reporting'],
       },
       {
-        name: 'Penetration Testing Basics',
-        proficiency: 85,
-        level: 'Proficient',
-        description: 'Port scanning, reconnaissance & OWASP Top 10 mitigation.',
-        tags: ['OWASP Top 10', 'Nmap', 'Recon', 'Burp Suite'],
-      },
-      {
-        name: 'Linux',
-        proficiency: 90,
-        level: 'Advanced',
-        description: 'Administration, bash scripting, access controls & systemd hardening.',
-        tags: ['Debian/Kali', 'Bash/Zsh', 'systemd Hardening'],
-      },
-      {
-        name: 'Firewalls',
-        proficiency: 87,
-        level: 'Proficient',
-        description: 'iptables, nftables, UFW & stateful packet filtering.',
-        tags: ['iptables', 'UFW', 'Stateful Filtering'],
+        name: 'Privilege Escalation & Post-Exploitation',
+        level: 'Learning',
+        description: 'Exploring Linux SUID/capability misconfigurations, weak permissions, and defensive hardening checks.',
+        tags: ['Linux PrivEsc', 'Enumeration', 'Hardening'],
       },
     ],
   },
   {
-    title: 'Web & Databases',
-    categoryKey: 'web_databases',
-    icon: 'Database',
-    description: 'Relational data modeling, secure databases, and modern interfaces.',
+    title: 'Web Application Security',
+    categoryKey: 'web_security',
+    icon: 'Globe',
+    description: 'Securing authentication flows, session integrity, and OWASP Top 10 attack surfaces.',
     skills: [
       {
-        name: 'MySQL',
-        proficiency: 89,
-        level: 'Advanced',
-        description: 'Relational schema design, ACID transactions & prepared queries.',
-        tags: ['Prepared Statements', 'Indexing', 'Transactions'],
+        name: 'Authentication & Session Security',
+        level: 'Demonstrated',
+        description: 'Argon2id credential storage, constant-time HMAC verification, anti-CSRF tokens, and OAuth 2.0 flows.',
+        tags: ['Argon2id', 'CSRF Defense', 'OAuth 2.0', 'Rate Limiting'],
       },
       {
-        name: 'HTML/CSS',
-        proficiency: 92,
-        level: 'Advanced',
-        description: 'Semantic, accessible HTML5 and responsive CSS architectures.',
-        tags: ['Semantic HTML', 'Flexbox/Grid', 'Accessibility'],
+        name: 'OWASP Top 10 & Header Hardening',
+        level: 'Practicing',
+        description: 'Auditing CSP, HSTS, X-Frame-Options, SQL injection prevention, and XSS output encoding.',
+        tags: ['OWASP Top 10', 'CSP', 'HSTS', 'Input Validation'],
       },
       {
-        name: 'Tailwind CSS',
-        proficiency: 91,
-        level: 'Advanced',
-        description: 'Utility-first styling, design tokens & responsive UI.',
-        tags: ['Design Systems', 'Dark Mode', 'Responsive UI'],
+        name: 'Burp Suite & HTTP Interception',
+        level: 'Learning',
+        description: 'Inspecting request/response pairs, testing session cookies, and learning PortSwigger Web Security Academy.',
+        tags: ['Burp Suite', 'HTTP Proxy', 'PortSwigger'],
+      },
+    ],
+  },
+  {
+    title: 'Digital Forensics',
+    categoryKey: 'forensics',
+    icon: 'Search',
+    description: 'Packet capture analysis, traffic anomaly detection, and host log investigation.',
+    skills: [
+      {
+        name: 'Wireshark & PCAP Dissection',
+        level: 'Developing',
+        description: 'Filtering suspicious TCP/DNS flows, inspecting malformed headers, and exporting packet captures.',
+        tags: ['Wireshark', 'TShark', 'tcpdump', 'PCAP'],
       },
       {
-        name: 'REST APIs',
-        proficiency: 90,
-        level: 'Advanced',
-        description: 'RESTful architecture, JSON payloads, rate limiting & token auth.',
-        tags: ['API Design', 'JSON', 'Bearer Auth'],
+        name: 'Intrusion & Anomaly Analysis',
+        level: 'Practicing',
+        description: 'Identifying SYN floods, stealth Xmas scans, DNS tunneling entropy, and structuring SIEM event logs.',
+        tags: ['IDS Rules', 'Syslog', 'Anomaly Detection', 'Traffic Triage'],
+      },
+    ],
+  },
+  {
+    title: 'Hardware and Embedded Security',
+    categoryKey: 'hardware_embedded',
+    icon: 'Cpu',
+    description: 'Long-term specialization in IoT firmware, IP cameras, and industrial control systems.',
+    skills: [
+      {
+        name: 'Embedded Systems & IP Camera Security',
+        level: 'Learning',
+        description: 'Studying embedded Linux attack surfaces, UART/SPI debug interfaces, and own-device camera hardening.',
+        tags: ['Embedded Linux', 'IP Cameras', 'UART/SPI', 'Own-Lab Bench'],
       },
       {
-        name: 'Git',
-        proficiency: 88,
-        level: 'Advanced',
-        description: 'Branching workflows, commit integrity & cryptographically signed commits.',
-        tags: ['Version Control', 'GPG Signing', 'Branching'],
+        name: 'Industrial Control Systems (PLC / ICS)',
+        level: 'Learning',
+        description: 'Exploring Modbus, S7, OPC UA, and OpenPLC simulator topologies for future critical-infrastructure defense.',
+        tags: ['PLC Security', 'Modbus', 'OpenPLC', 'OT Defense'],
+      },
+      {
+        name: 'Firmware Inspection Fundamentals',
+        level: 'Learning',
+        description: 'Building foundational familiarity with binwalk firmware extraction and Ghidra static analysis workflows.',
+        tags: ['binwalk', 'Ghidra', 'Firmware'],
       },
     ],
   },
 ];
+
+export const PROJECT_MEDIA_AND_LESSONS: Record<
+  string,
+  { imageUrl: string; lessonsLearned: string }
+> = {
+  'java-packet-analyzer': {
+    imageUrl: packetAnalyzerImg,
+    lessonsLearned:
+      'Gained deep practical mastery of producer-consumer lock contention, Ethernet/IP/TCP byte-offset parsing, and preventing packet drops under sustained burst traffic.',
+  },
+  'packet-analyzer': {
+    imageUrl: packetAnalyzerImg,
+    lessonsLearned:
+      'Gained deep practical mastery of producer-consumer lock contention, Ethernet/IP/TCP byte-offset parsing, and preventing packet drops under sustained burst traffic.',
+  },
+  'python-vulnerability-scanner': {
+    imageUrl: portScannerImg,
+    lessonsLearned:
+      'Learned how AsyncIO coroutine semaphores balance scan throughput against socket exhaustion, and why graceful TLS verification prevents false positives.',
+  },
+  'port-scanner': {
+    imageUrl: portScannerImg,
+    lessonsLearned:
+      'Learned how AsyncIO coroutine semaphores balance scan throughput against socket exhaustion, and why graceful TLS verification prevents false positives.',
+  },
+  'php-secure-auth': {
+    imageUrl: secureAuthImg,
+    lessonsLearned:
+      'Reinforced that authentication resilience relies on defense in depth: Argon2id cost tuning, constant-time token checks, and strict sliding-window throttling.',
+  },
+  'auth-system': {
+    imageUrl: secureAuthImg,
+    lessonsLearned:
+      'Reinforced that authentication resilience relies on defense in depth: Argon2id cost tuning, constant-time token checks, and strict sliding-window throttling.',
+  },
+  'cyber-intrusion-detection': {
+    imageUrl: idsDefenseImg,
+    lessonsLearned:
+      'Learned how raw socket heuristics interact with Linux netfilter states and why whitelisting established sessions avoids self-inflicted service lockouts.',
+  },
+  'intrusion-detection': {
+    imageUrl: idsDefenseImg,
+    lessonsLearned:
+      'Learned how raw socket heuristics interact with Linux netfilter states and why whitelisting established sessions avoids self-inflicted service lockouts.',
+  },
+};
+
+export interface LabStructuredMeta {
+  methodology: string;
+  remediation: string;
+  snapshotOutput: string[];
+}
+
+export const LAB_STRUCTURED_META: Record<string, LabStructuredMeta> = {
+  'builtin-syn-flood-ids': {
+    methodology:
+      '1. Replayed controlled half-open TCP SYN bursts in an isolated VM bridge.\n2. Sampled per-source SYN packets over 1-second sliding windows via Scapy.\n3. Triggered dynamic netfilter DROP rules once rate thresholds crossed 120 pps.',
+    remediation:
+      'Enable kernel SYN cookies (net.ipv4.tcp_syncookies=1), enforce stateful conntrack limits, and bind rate-limited iptables chains before application sockets saturate.',
+    snapshotOutput: [
+      '[+] Interface eth0 promiscuous capture active',
+      '[!] Alert: 10.10.14.99 exceeded 120 SYN/s (148 pkt/s)',
+      '[+] Exec: iptables -I INPUT 1 -s 10.10.14.99 -j DROP',
+      '[OK] Legitimate established TCP sessions preserved (0 drops)',
+    ],
+  },
+  'builtin-nmap-banner-recon': {
+    methodology:
+      '1. Executed host discovery and stealth SYN port enumeration across ports 1–1024.\n2. Inspected SSH/HTTP banners and enumerated supported TLS cipher suites.\n3. Audited HTTP response headers against baseline security hardening policies.',
+    remediation:
+      'Disable unauthenticated debug interfaces on port 8080, deprecate TLS 1.0/1.1 CBC ciphers, and enforce TLS 1.3 with HSTS and strict Content-Security-Policy.',
+    snapshotOutput: [
+      'PORT     STATE SERVICE VERSION',
+      '22/tcp   open  ssh     OpenSSH 9.2p1 Debian',
+      '443/tcp  open  https   nginx (TLSv1.3 verified)',
+      '8080/tcp open  http    WARN: Exposed debug header detected',
+    ],
+  },
+  'builtin-pcap-dns-exfil': {
+    methodology:
+      '1. Loaded 45,000+ pps PCAP stream into TShark and Java Raw Socket Dissector.\n2. Grouped DNS TXT queries by domain entropy and query interval periodicity.\n3. Decoded base64-like subdomain chunks to confirm covert beacon payloads.',
+    remediation:
+      'Restrict outbound port 53 strictly to authorized internal resolvers, inspect TXT record length/entropy at DNS firewalls, and block anomalous external domains.',
+    snapshotOutput: [
+      '[tshark] DNS TXT frames inspected: 12,480',
+      '[!] High-entropy subdomain beacon: 74657374.exfil.lab.local',
+      '[+] Periodicity lock: 60.0s beacon cadence confirmed',
+      '[OK] Alert rule exported to SIEM telemetry feed',
+    ],
+  },
+  'builtin-argon2-csrf-audit': {
+    methodology:
+      '1. Audited login and session refresh requests for CSRF token binding and replay reuse.\n2. Tested timing variance across authentication comparison paths.\n3. Validated Argon2id work factors and per-IP sliding-window lockout behavior.',
+    remediation:
+      'Enforce SameSite=Lax/Strict cookies, validate cryptographic CSRF tokens with hash_equals(), regenerate session IDs after privilege transitions, and enforce Argon2id.',
+    snapshotOutput: [
+      '[audit] Password algorithm: Argon2id (64 MiB / t=4 / p=2)',
+      '[audit] CSRF check: hash_equals() constant-time PASS',
+      '[audit] Replay test: 403 Forbidden (token invalidated)',
+      '[OK] Zero timing side-channel variance observed',
+    ],
+  },
+};
+
+export const LAB_CATEGORY_DEFAULTS: Record<LabCategory, LabStructuredMeta> = {
+  'Network Forensics': {
+    methodology: 'Captured raw traffic in an isolated virtual switch, filtered anomalous protocol flags, and correlated packet timestamps with host firewall logs.',
+    remediation: 'Apply stateful packet filtering, restrict unnecessary ingress ports, and monitor anomalous connection bursts via syslog alerts.',
+    snapshotOutput: ['[pcap] Capture filter applied cleanly', '[+] Anomaly flow isolated and verified'],
+  },
+  'Web Security': {
+    methodology: 'Enumerated HTTP endpoints, analyzed request parameters and headers, and verified server-side sanitization and session controls.',
+    remediation: 'Enforce strict input validation, parameterized database queries, CSRF protection, and hardened HTTP security headers.',
+    snapshotOutput: ['[http] Security headers verified', '[+] Parameter validation passed'],
+  },
+  'Linux & PrivEsc': {
+    methodology: 'Audited local permissions, SUID binaries, systemd unit files, and sudoers policy inside a controlled lab VM.',
+    remediation: 'Follow principle of least privilege, remove unnecessary SUID bits, and restrict writable service paths.',
+    snapshotOutput: ['[linux] Audit scan complete', '[+] Least-privilege permissions enforced'],
+  },
+  'Penetration Testing': {
+    methodology: 'Conducted scoped discovery, port/service enumeration, vulnerability validation, and structured remediation reporting.',
+    remediation: 'Patch exposed services, disable unused debug ports, and enforce strong authentication controls.',
+    snapshotOutput: ['[recon] Service map completed', '[+] Remediation steps verified'],
+  },
+  'Packet Analysis': {
+    methodology: 'Dissected multi-layer frames using Wireshark/TShark filters and inspected payload entropy and protocol anomalies.',
+    remediation: 'Monitor egress DNS/ICMP channels and configure signature/heuristic alerts for covert traffic patterns.',
+    snapshotOutput: ['[wireshark] Dissector pipeline OK', '[+] Packet inspection logged'],
+  },
+  'Scripting & Automation': {
+    methodology: 'Designed modular Python/Bash tooling with deterministic error handling and structured telemetry output.',
+    remediation: 'Validate script inputs, avoid shell injection primitives, and run automation with minimal required privileges.',
+    snapshotOutput: ['[script] Dry-run verification passed', '[+] Structured output generated'],
+  },
+  'Hardware & ICS': {
+    methodology: 'Evaluated local bench simulator/device interfaces in an isolated non-production lab without external network exposure.',
+    remediation: 'Segment OT/ICS networks behind strict firewall boundaries, disable default credentials, and audit serial/debug access.',
+    snapshotOutput: ['[lab-bench] Isolated ICS simulator active', '[+] Telemetry verified'],
+  },
+};
 
 export const PROJECTS: ProjectItem[] = [
   {
@@ -174,7 +382,7 @@ export const PROJECTS: ProjectItem[] = [
       'Concurrent worker pool processing 45,000+ packets/sec with zero drops',
       'Protocol dissection: Ethernet II, IPv4/IPv6, TCP, UDP, ICMP, and DNS',
       'Real-time anomaly detection and malformed header flagging',
-      'Export captures to Wireshark-compatible PCAP and JSON files'
+      'Export captures to Wireshark-compatible PCAP and JSON files',
     ],
     metrics: '45,000 pps throughput • <2ms latency • 0% drops',
     githubUrl: 'https://github.com/brianmagala/java-network-packet-analyzer',
@@ -201,7 +409,7 @@ while (isCapturing) {
       'Asynchronous port scanner auditing 1,000 ports in 3.2 seconds',
       'Service detection & banner grabbing for SSH, FTP, HTTP, and SMTP',
       'TLS/SSL cipher analysis and certificate expiration alerts',
-      'Automated remediation report generation with severity grading'
+      'Automated remediation report generation with severity grading',
     ],
     metrics: '1,000 ports in 3.2s • OWASP Header Checks • Auto-Reports',
     githubUrl: 'https://github.com/brianmagala/python-vuln-port-scanner',
@@ -231,7 +439,7 @@ async def scan_port(ip: str, port: int, timeout: float = 0.5) -> Optional[PortRe
       'Argon2id password hashing with dynamically calibrated memory cost',
       'Cryptographically secure random per-form & per-session anti-CSRF tokens',
       'Sliding window IP rate limiting to mitigate brute-force attacks',
-      'OAuth 2.0 integration for GitHub and Google authentication'
+      'OAuth 2.0 integration for GitHub and Google authentication',
     ],
     metrics: 'OWASP ASVS Compliant • 0 Timing Leaks • Argon2id Hardened',
     githubUrl: 'https://github.com/brianmagala/php-secure-enterprise-auth',
@@ -266,7 +474,7 @@ public function hashPassword(string $secret): string {
       'Real-time detection of SYN floods, ICMP smurf attacks, and Xmas scans',
       'Automated quarantine executing instant Linux iptables DROP rules',
       'Structured incident event logging formatted for SIEM platforms',
-      'Sub-50ms threat isolation preventing denial-of-service escalation'
+      'Sub-50ms threat isolation preventing denial-of-service escalation',
     ],
     metrics: 'Sub-50ms Isolation • Auto-iptables • SIEM-Ready Logs',
     githubUrl: 'https://github.com/brianmagala/custom-intrusion-detection-ids',
@@ -291,55 +499,73 @@ export interface SkillProjectLink {
 }
 
 export const SKILL_PROJECT_LINKS: Record<string, SkillProjectLink[]> = {
-  Java: [
-    { projectId: 'java-packet-analyzer', roleLabel: 'Concurrency Pool & Socket Dissection' },
-  ],
-  Python: [
-    { projectId: 'python-vulnerability-scanner', roleLabel: 'AsyncIO Port & Banner Scanner' },
-    { projectId: 'cyber-intrusion-detection', roleLabel: 'Scapy Packet Heuristic IDS' },
-  ],
-  PHP: [
-    { projectId: 'php-secure-auth', roleLabel: 'Argon2id Auth & CSRF Hardening' },
-  ],
-  'TCP/IP': [
+  'TCP/IP & Subnetting': [
     { projectId: 'java-packet-analyzer', roleLabel: 'Ethernet / IPv4 / TCP Frame Parser' },
     { projectId: 'python-vulnerability-scanner', roleLabel: 'Concurrent TCP Handshake Probe' },
     { projectId: 'cyber-intrusion-detection', roleLabel: 'SYN Flood & Xmas Flag Analysis' },
   ],
-  Wireshark: [
-    { projectId: 'java-packet-analyzer', roleLabel: 'Wireshark PCAP Export & Dissection' },
-    { projectId: 'cyber-intrusion-detection', roleLabel: 'Deep Packet Anomaly Forensics' },
+  'Firewalls & iptables': [
+    { projectId: 'cyber-intrusion-detection', roleLabel: 'Automated iptables DROP Rules' },
   ],
-  'Penetration Testing Basics': [
-    { projectId: 'python-vulnerability-scanner', roleLabel: 'Automated Recon & OWASP Audits' },
-    { projectId: 'php-secure-auth', roleLabel: 'OWASP ASVS Hardening Validation' },
+  'Network Architecture & Protocols': [
+    { projectId: 'java-packet-analyzer', roleLabel: 'Multi-Layer Protocol Dissection' },
+    { projectId: 'python-vulnerability-scanner', roleLabel: 'TLS/SSL & Service Banner Checks' },
   ],
-  Linux: [
+  'Linux CLI & Kali Environment': [
     { projectId: 'cyber-intrusion-detection', roleLabel: 'Netfilter & Syslog Quarantine' },
     { projectId: 'python-vulnerability-scanner', roleLabel: 'CLI Security Audit Automation' },
   ],
-  Firewalls: [
-    { projectId: 'cyber-intrusion-detection', roleLabel: 'Automated iptables DROP Rules' },
+  'Bash Scripting & Shell Tooling': [
+    { projectId: 'cyber-intrusion-detection', roleLabel: 'Host Firewall Rule Automation' },
   ],
-  MySQL: [
-    { projectId: 'php-secure-auth', roleLabel: 'ACID Credential & Session Store' },
+  'Windows & Active Directory Basics': [
+    { projectId: 'php-secure-auth', roleLabel: 'Identity & Access Control Concepts' },
   ],
-  'HTML/CSS': [
-    { projectId: 'php-secure-auth', roleLabel: 'Hardened Auth Interface Markup' },
+  'Java & Concurrent Sockets': [
+    { projectId: 'java-packet-analyzer', roleLabel: 'Concurrency Pool & Socket Dissection' },
   ],
-  'Tailwind CSS': [
-    { projectId: 'php-secure-auth', roleLabel: 'Zero-Trust Auth Dashboard Styling' },
-    { projectId: 'java-packet-analyzer', roleLabel: 'Real-Time Telemetry UI Layout' },
+  'Python Security Automation': [
+    { projectId: 'python-vulnerability-scanner', roleLabel: 'AsyncIO Port & Banner Scanner' },
+    { projectId: 'cyber-intrusion-detection', roleLabel: 'Scapy Packet Heuristic IDS' },
   ],
-  'REST APIs': [
-    { projectId: 'php-secure-auth', roleLabel: 'OAuth 2.0 & JWT Token Endpoints' },
-    { projectId: 'python-vulnerability-scanner', roleLabel: 'JSON Audit Report Payloads' },
+  'PHP & Relational Databases': [
+    { projectId: 'php-secure-auth', roleLabel: 'Argon2id Auth, CSRF & MySQL Store' },
   ],
-  Git: [
-    { projectId: 'java-packet-analyzer', roleLabel: 'GPG-Signed Release Pipeline' },
-    { projectId: 'python-vulnerability-scanner', roleLabel: 'GPG-Signed Release Pipeline' },
-    { projectId: 'php-secure-auth', roleLabel: 'GPG-Signed Release Pipeline' },
-    { projectId: 'cyber-intrusion-detection', roleLabel: 'GPG-Signed Release Pipeline' },
+  'Nmap & Service Enumeration': [
+    { projectId: 'python-vulnerability-scanner', roleLabel: 'Automated Recon & Port Enumeration' },
+  ],
+  'Penetration Testing Methodology': [
+    { projectId: 'python-vulnerability-scanner', roleLabel: 'Vulnerability Discovery & Reporting' },
+    { projectId: 'php-secure-auth', roleLabel: 'OWASP ASVS Hardening Validation' },
+  ],
+  'Privilege Escalation & Post-Exploitation': [
+    { projectId: 'cyber-intrusion-detection', roleLabel: 'Least-Privilege Host Hardening' },
+  ],
+  'Authentication & Session Security': [
+    { projectId: 'php-secure-auth', roleLabel: 'Zero-Trust Auth & OAuth 2.0 Flows' },
+  ],
+  'OWASP Top 10 & Header Hardening': [
+    { projectId: 'php-secure-auth', roleLabel: 'Anti-CSRF & Credential Hardening' },
+    { projectId: 'python-vulnerability-scanner', roleLabel: 'CSP / HSTS Header Verification' },
+  ],
+  'Burp Suite & HTTP Interception': [
+    { projectId: 'php-secure-auth', roleLabel: 'Session Cookie & Replay Testing' },
+  ],
+  'Wireshark & PCAP Dissection': [
+    { projectId: 'java-packet-analyzer', roleLabel: 'Wireshark PCAP Export & Dissection' },
+    { projectId: 'cyber-intrusion-detection', roleLabel: 'Deep Packet Anomaly Forensics' },
+  ],
+  'Intrusion & Anomaly Analysis': [
+    { projectId: 'cyber-intrusion-detection', roleLabel: 'Real-Time Threat Isolation' },
+  ],
+  'Embedded Systems & IP Camera Security': [
+    { projectId: 'cyber-intrusion-detection', roleLabel: 'Network Edge Traffic Hardening' },
+  ],
+  'Industrial Control Systems (PLC / ICS)': [
+    { projectId: 'java-packet-analyzer', roleLabel: 'Deterministic Packet Timing Foundations' },
+  ],
+  'Firmware Inspection Fundamentals': [
+    { projectId: 'python-vulnerability-scanner', roleLabel: 'Automated Binary & Service Triage' },
   ],
 };
 
@@ -428,85 +654,64 @@ export const DEFAULT_LABS: LabItem[] = [
 
 export const DEFAULT_CERTIFICATES: CertificateItem[] = [
   {
-    id: 'builtin-htb-cpts',
-    title: 'Certified Penetration Testing Specialist (CPTS) Track',
-    issuer: 'Hack The Box',
-    credentialId: 'HTB-CPTS-2025-BM',
-    issuedDate: '2025 • In Progress / Active Labs',
-    verifyUrl: 'https://app.hackthebox.com/profile/brianmagala',
+    id: 'builtin-thm-soc',
+    title: 'TryHackMe Pre Security + Cyber Security 101',
+    issuer: 'TryHackMe',
+    credentialId: '',
+    issuedDate: 'Starting Dec 2026 • In Progress',
+    verifyUrl: 'https://tryhackme.com/p/brianmagala',
     notes:
-      'Currently completing Active Directory enumeration, Kerberoasting, pivoting through multi-homed subnets, and automated Python recon tooling across HTB Academy modules.',
+      'First learning paths of Phase 1: networking, Linux, web basics and security fundamentals. Verified completion badges will be linked here.',
     imageDataUrl: '',
-    borderColor: '#FACC15',
-    overlayType: 'lightning',
-    lightningColor: '#FFD700',
-    lightningStyle: 'storm-bolts',
-    lightningSpeed: 'medium',
+    borderColor: '#A3E635',
+    overlayType: 'border-shadow',
+    lightningColor: '#A3E635',
+    lightningStyle: 'perimeter',
+    lightningSpeed: 'subtle',
     screenTheme: 'matrix-green',
-    effects: ['green-scanlines', 'phosphor-glow', 'hud-brackets', 'holo-seal', 'hover-levitate'],
+    effects: ['green-scanlines', 'phosphor-glow', 'holo-seal', 'spark-corners'],
     status: 'Published',
     featured: true,
     isBuiltIn: true,
   },
   {
     id: 'builtin-portswigger-bsw',
-    title: 'Web Security Academy — AppSec Practitioner Labs',
+    title: 'PortSwigger Web Security Academy',
     issuer: 'PortSwigger',
-    credentialId: 'PS-WSA-8841',
-    issuedDate: '2025 • Verified Path',
+    credentialId: '',
+    issuedDate: 'Planned • Phase 3 (2027) • Free labs',
     verifyUrl: 'https://portswigger.net/web-security',
     notes:
-      'Hands-on Burp Suite exploitation and remediation labs covering SQL injection, authentication bypass, CSRF token defense, SSRF, and OAuth 2.0 hardening.',
+      'Planned learning path: SQL injection, XSS, CSRF, authentication and access-control labs. Progress will be logged in the Labs section.',
     imageDataUrl: '',
-    borderColor: '#FACC15',
-    overlayType: 'lightning',
-    lightningColor: '#FFD700',
+    borderColor: '#22D3EE',
+    overlayType: 'border-shadow',
+    lightningColor: '#22D3EE',
     lightningStyle: 'corner-arcs',
-    lightningSpeed: 'medium',
-    screenTheme: 'matrix-green',
-    effects: ['green-scanlines', 'phosphor-glow', 'hud-brackets', 'hover-levitate'],
+    lightningSpeed: 'subtle',
+    screenTheme: 'cyber-cyan',
+    effects: ['hud-brackets', 'hover-levitate'],
     status: 'Published',
     featured: true,
     isBuiltIn: true,
   },
   {
-    id: 'builtin-thm-soc',
-    title: 'SOC Level 1 & Jr Penetration Tester',
-    issuer: 'TryHackMe',
-    credentialId: 'THM-SEC-9942',
-    issuedDate: '2024 • Completed',
-    verifyUrl: 'https://tryhackme.com/p/brianmagala',
+    id: 'builtin-htb-cpts',
+    title: 'Hack The Box CPTS: Planned Goal',
+    issuer: 'Hack The Box',
+    credentialId: '',
+    issuedDate: 'Planned • Phase 3 (2028)',
+    verifyUrl: 'https://academy.hackthebox.com',
     notes:
-      'Completed Wireshark PCAP traffic forensics, Linux privilege escalation, network defense rules with iptables, and blue-team incident triage.',
+      'Not earned yet. A target on my roadmap after the TryHackMe and PortSwigger foundations. This card will be replaced by the real credential when earned.',
     imageDataUrl: '',
-    borderColor: '#FACC15',
+    borderColor: '#84CC16',
     overlayType: 'border-shadow',
-    lightningColor: '#22C55E',
-    lightningStyle: 'perimeter',
+    lightningColor: '#A3E635',
+    lightningStyle: 'storm-bolts',
     lightningSpeed: 'subtle',
     screenTheme: 'matrix-green',
-    effects: ['green-scanlines', 'phosphor-glow', 'holo-seal', 'spark-corners'],
-    status: 'Published',
-    featured: false,
-    isBuiltIn: true,
-  },
-  {
-    id: 'builtin-hackverse-ctf',
-    title: 'HackVerse Offensive & Network Defense Challenge',
-    issuer: 'HackVerse',
-    credentialId: 'HV-CTF-2025-07',
-    issuedDate: '2025 • Active',
-    verifyUrl: 'https://github.com/brianmagala',
-    notes:
-      'Competing in HackVerse CTF challenges focused on raw packet analysis, binary/web exploitation, and rapid defensive firewall scripting.',
-    imageDataUrl: '',
-    borderColor: '#FACC15',
-    overlayType: 'lightning',
-    lightningColor: '#22C55E',
-    lightningStyle: 'storm-bolts',
-    lightningSpeed: 'high-voltage',
-    screenTheme: 'matrix-green',
-    effects: ['green-scanlines', 'phosphor-glow', 'hud-brackets', 'spark-corners'],
+    effects: ['hud-brackets', 'hover-levitate'],
     status: 'Published',
     featured: false,
     isBuiltIn: true,
@@ -515,7 +720,7 @@ export const DEFAULT_CERTIFICATES: CertificateItem[] = [
 
 export const TERMINAL_WELCOME_MESSAGE = [
   'KALI LINUX SEC-OPS TERMINAL v4.2 [Linux kali-sec-ops 6.8.0-kali3-amd64]',
-  'Type "sudo help" or "help" for Kali commands, or "labs" to inspect & interpret security labs.',
+  'Type "sudo help" or "help" for commands, or "labs" to inspect security labs.',
   '------------------------------------------------------------------------',
   'Session initialized: visitor sandbox (read-only) • Portfolio Labs loaded.',
 ];
@@ -532,7 +737,7 @@ export const TERMINAL_HELP = [
   '  curl -I / dig       Inspect simulated TLS/HTTP security headers or DNS records',
   '  labs / sudo labs    List all published security labs (including custom admin labs)',
   '  lab <slug>          Interpret a specific lab (e.g. "sudo lab syn-flood-ids")',
-  '  certs / sudo certs  Inspect verified certificates & live training notes',
+  '  certs / sudo certs  Inspect earned credentials & planned training objectives',
   '  sudo nmap <ip>      Run simulated SYN & service version port scan',
   '  sudo tcpdump        Capture and dissect simulated live TCP/DNS frames',
   '  sudo iptables -L    Inspect active kernel firewall & IDS quarantine chains',
@@ -540,8 +745,9 @@ export const TERMINAL_HELP = [
   '  ps / uptime / free  Inspect active security daemons, uptime, and memory usage',
   '  uname -a / id / ip  Display Kali kernel, active identity, and lab interfaces',
   '  skills / projects   View portfolio technical stack and implemented systems',
-  '  about / contact     Display Brian Magala dossier and PGP contact details',
+  '  about / contact     Display Brian Magala profile and contact details',
   '  sudo hire           Initiate fast-track hiring sequence [CONFIDENTIAL]',
+  '  sudo su / exit      Elevate to simulated root shell (root@kali-sec-ops) or exit back',
   '  history / sudo -l   View executed shell history or check sudo sandbox privileges',
-  '  matrix / clear      Toggle matrix theme or clear terminal buffer (Tab: autocomplete)',
+  '  matrix / clear      Toggle theme accent or clear terminal buffer (Tab: autocomplete)',
 ];

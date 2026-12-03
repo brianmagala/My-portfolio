@@ -155,6 +155,167 @@
         "updatedAt"
       ]
     },
+    "SiteTheme": {
+      "title": "SiteTheme",
+      "description": "Publicly applied portfolio visual theme, profile holo shimmer, and border transition settings managed exclusively by the main admin at /siteConfig/theme.",
+      "type": "object",
+      "properties": {
+        "profileHoloShimmer": {
+          "type": "boolean",
+          "description": "Enables holographic diagonal shimmer sweep on the profile picture."
+        },
+        "profileShimmerColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "maxLength": 7,
+          "description": "Hex tint color for the profile picture holo shimmer."
+        },
+        "profileShimmerSpeed": {
+          "type": "string",
+          "enum": ["slow", "medium", "fast"],
+          "maxLength": 20
+        },
+        "profileBorderColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "maxLength": 7
+        },
+        "profileBorderGlow": {
+          "type": "string",
+          "enum": ["none", "subtle", "intense"],
+          "maxLength": 20
+        },
+        "profileFrameStyle": {
+          "type": "string",
+          "enum": ["rounded", "circle", "cyber-chamfer"],
+          "maxLength": 20
+        },
+        "accentPrimaryColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "maxLength": 7
+        },
+        "accentSecondaryColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "maxLength": 7
+        },
+        "cardBorderColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "maxLength": 7
+        },
+        "hoverBorderColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "maxLength": 7
+        },
+        "borderTransitionStyle": {
+          "type": "string",
+          "enum": ["smooth", "glow-pulse", "shimmer-sweep", "lift-glow", "instant"],
+          "maxLength": 20
+        },
+        "borderTransitionSpeed": {
+          "type": "string",
+          "enum": ["fast", "normal", "slow"],
+          "maxLength": 20
+        },
+        "cardHoverLift": {
+          "type": "boolean"
+        },
+        "sectionShimmerOnHover": {
+          "type": "boolean"
+        },
+        "backgroundPattern": {
+          "type": "string",
+          "enum": ["grid", "dots", "clean"],
+          "maxLength": 20
+        },
+        "heroBgColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "maxLength": 7
+        },
+        "heroAccentColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "maxLength": 7
+        },
+        "heroSecondaryColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "maxLength": 7
+        },
+        "heroGlowIntensity": {
+          "type": "integer",
+          "description": "Atmospheric glow intensity percentage (0-100)."
+        },
+        "heroMatrixSpeed": {
+          "type": "integer",
+          "description": "Matrix digital rain speed percentage (10-100)."
+        },
+        "heroCharDensity": {
+          "type": "integer",
+          "description": "Matrix character column density percentage (10-100)."
+        },
+        "heroCircuitOpacity": {
+          "type": "integer",
+          "description": "Symmetrical geometric circuit opacity percentage (0-100)."
+        },
+        "heroAnimationIntensity": {
+          "type": "integer",
+          "description": "Global hero background node/pulse animation intensity (0-100)."
+        },
+        "heroMatrixEnabled": {
+          "type": "boolean"
+        },
+        "heroCircuitEnabled": {
+          "type": "boolean"
+        },
+        "heroNodesEnabled": {
+          "type": "boolean"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "profileHoloShimmer",
+        "profileShimmerColor",
+        "profileShimmerSpeed",
+        "profileBorderColor",
+        "profileBorderGlow",
+        "profileFrameStyle",
+        "accentPrimaryColor",
+        "accentSecondaryColor",
+        "cardBorderColor",
+        "hoverBorderColor",
+        "borderTransitionStyle",
+        "borderTransitionSpeed",
+        "cardHoverLift",
+        "sectionShimmerOnHover",
+        "backgroundPattern",
+        "heroBgColor",
+        "heroAccentColor",
+        "heroSecondaryColor",
+        "heroGlowIntensity",
+        "heroMatrixSpeed",
+        "heroCharDensity",
+        "heroCircuitOpacity",
+        "heroAnimationIntensity",
+        "heroMatrixEnabled",
+        "heroCircuitEnabled",
+        "heroNodesEnabled",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
     "ProjectMetadata": {
       "title": "ProjectMetadata",
       "description": "Portfolio project metadata managed exclusively by the main admin and publicly readable when not archived.",
@@ -288,7 +449,9 @@
             "Web Security",
             "Linux & PrivEsc",
             "Penetration Testing",
-            "Packet Analysis"
+            "Packet Analysis",
+            "Scripting & Automation",
+            "Hardware & ICS"
           ],
           "maxLength": 40,
           "description": "Cybersecurity discipline category."
@@ -434,6 +597,12 @@
           "enum": ["matrix-green", "cyber-cyan", "gold-obsidian", "stealth-dark"],
           "maxLength": 20
         },
+        "screenColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "maxLength": 7,
+          "description": "Custom hex accent color for the inner certificate screen frame, borders, and glow."
+        },
         "effects": {
           "type": "array",
           "description": "Bounded list of active visual effects on the certificate screen (0-6 items)."
@@ -474,6 +643,7 @@
         "lightningStyle",
         "lightningSpeed",
         "screenTheme",
+        "screenColor",
         "effects",
         "status",
         "featured",

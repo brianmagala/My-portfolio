@@ -3,9 +3,13 @@ import {
   AlertCircle,
   Check,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Database,
+  FileText,
   Image as ImageIcon,
   Layers,
+  Loader2,
   Palette,
   Pencil,
   Plus,
@@ -18,7 +22,11 @@ import {
   Zap,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { CertificateInput, useCertificates } from '../context/CertificatesContext';
+import {
+  CertificateInput,
+  getDefaultScreenColorForTheme,
+  useCertificates,
+} from '../context/CertificatesContext';
 import {
   CertificateEffect,
   CertificateItem,
@@ -29,6 +37,10 @@ import {
   CertificateStatus,
 } from '../types';
 import { CertificateCardFrame } from './CertificateCardFrame';
+import {
+  ParsedCertificatePdfResult,
+  parseAndRenderCertificatePdf,
+} from '../utils/certificateParser';
 
 interface CertificateAdminStudioProps {
   initialEditingCert?: CertificateItem | null;
@@ -65,8 +77,18 @@ const LIGHTNING_COLOR_SWATCHES = [
   { label: 'Crimson Bolt', hex: '#FB7185', dotClass: 'bg-rose-400' },
 ];
 
+const SCREEN_COLOR_SWATCHES = [
+  { label: 'Matrix Green', hex: '#10B981', dotClass: 'bg-emerald-500' },
+  { label: 'Cyber Cyan', hex: '#00F0FF', dotClass: 'bg-cyan-400' },
+  { label: 'Gold', hex: '#FACC15', dotClass: 'bg-yellow-400' },
+  { label: 'Amber', hex: '#F59E0B', dotClass: 'bg-amber-500' },
+  { label: 'Violet', hex: '#A855F7', dotClass: 'bg-purple-500' },
+  { label: 'Crimson', hex: '#F43F5E', dotClass: 'bg-rose-500' },
+  { label: 'Slate', hex: '#94A3B8', dotClass: 'bg-slate-400' },
+];
+
 const EFFECT_OPTIONS: { id: CertificateEffect; label: string }[] = [
-  { id: 'green-scanlines', label: 'Green Scanlines' },
+  { id: 'green-scanlines', label: 'Screen Scanlines' },
   { id: 'phosphor-glow', label: 'Phosphor Glow' },
   { id: 'hud-brackets', label: 'HUD Brackets' },
   { id: 'holo-seal', label: 'Holo Seal' },
@@ -88,6 +110,7 @@ const DEFAULT_DRAFT: CertificateInput = {
   lightningStyle: 'storm-bolts',
   lightningSpeed: 'medium',
   screenTheme: 'matrix-green',
+  screenColor: '#10B981',
   effects: ['green-scanlines', 'phosphor-glow', 'hud-brackets', 'holo-seal', 'hover-levitate'],
   status: 'Published',
   featured: false,
@@ -115,6 +138,9 @@ export const CertificateAdminStudio: React.FC<CertificateAdminStudioProps> = ({
   const [draft, setDraft] = useState<CertificateInput>(DEFAULT_DRAFT);
   const [dragActive, setDragActive] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isProcessingFile, setIsProcessingFile] = useState(false);
+  const [pdfFile, setPdfFile] = useState<File | null>(null);
+  const [pdfMeta, setPdfMeta] = useState<ParsedCertificatePdfResult | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [noticeMsg, setNoticeMsg] = useState<string | null>(null);
@@ -131,6 +157,8 @@ export const CertificateAdminStudio: React.FC<CertificateAdminStudioProps> = ({
 
   const loadCertIntoEditor = (cert: CertificateItem) => {
     setEditingCert(cert);
+    setPdfFile(null);
+    setPdfMeta(null);
     setDraft({
       title: cert.title,
       issuer: cert.issuer,
@@ -145,6 +173,8 @@ export const CertificateAdminStudio: React.FC<CertificateAdminStudioProps> = ({
       lightningStyle: cert.lightningStyle,
       lightningSpeed: cert.lightningSpeed,
       screenTheme: cert.screenTheme,
+      screenColor:
+        cert.screenColor || getDefaultScreenColorForTheme(cert.screenTheme),
       effects: cert.effects,
       status: cert.status,
       featured: cert.featured,
@@ -155,6 +185,8 @@ export const CertificateAdminStudio: React.FC<CertificateAdminStudioProps> = ({
 
   const resetStudio = () => {
     setEditingCert(null);
+    setPdfFile(null);
+    setPdfMeta(null);
     setDraft(DEFAULT_DRAFT);
     setErrorMsg(null);
     onClearExternalEdit?.();
@@ -167,21 +199,106 @@ export const CertificateAdminStudio: React.FC<CertificateAdminStudioProps> = ({
     }, 4500);
   };
 
-  const handleImageFile = (file: File) => {
+  const processPdfUpload = async (file: File, pageNumber = 1, preserveTextFields = false) => {
     setErrorMsg(null);
-    if (!file.type.startsWith('image/')) {
-      setErrorMsg('Please upload a valid image file (PNG, JPG, WEBP).');
+    setIsProcessingFile(true);
+    try {
+      const parsed = await parseAndRenderCertificatePdf(file, pageNumber);
+      const compressed = await compressCertificateImage(parsed.rawDataUrl);
+      setPdfFile(file);
+      setPdfMeta(parsed);
+
+      setDraft((prev) => ({
+        ...prev,
+        imageDataUrl: compressed,
+        title:
+          preserveTextFields && prev.title.trim()
+            ? prev.title
+            : parsed.detectedTitle || prev.title,
+        issuer:
+          parsed.detectedIssuer && (!preserveTextFields || !prev.issuer.trim())
+            ? parsed.detectedIssuer
+            : prev.issuer,
+        credentialId:
+          preserveTextFields && prev.credentialId.trim()
+            ? prev.credentialId
+            : parsed.detectedCredentialId || prev.credentialId,
+        issuedDate:
+          preserveTextFields && prev.issuedDate.trim() && prev.issuedDate !== '2025'
+            ? prev.issuedDate
+            : parsed.detectedIssuedDate || prev.issuedDate,
+        verifyUrl:
+          preserveTextFields && prev.verifyUrl.trim()
+            ? prev.verifyUrl
+            : parsed.detectedVerifyUrl || prev.verifyUrl,
+        notes:
+          preserveTextFields && prev.notes.trim()
+            ? prev.notes
+            : parsed.detectedSummaryNote || prev.notes,
+        screenTheme: parsed.suggestedScreenTheme,
+        screenColor: getDefaultScreenColorForTheme(parsed.suggestedScreenTheme),
+        borderColor: parsed.suggestedBorderColor,
+        overlayType: parsed.suggestedOverlayType,
+        lightningColor: parsed.suggestedLightningColor,
+        lightningStyle: parsed.suggestedLightningStyle,
+        effects: parsed.suggestedEffects,
+      }));
+
+      showNotice(
+        `PDF parsed (page ${parsed.currentPage}/${parsed.pageCount}) and customized to the green certificate screen.`
+      );
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? `Could not read PDF: ${err.message}`
+          : 'Failed to read PDF certificate. Please verify the file is not password-protected.'
+      );
+    } finally {
+      setIsProcessingFile(false);
+    }
+  };
+
+  const handleCertificateFile = (file: File) => {
+    setErrorMsg(null);
+    const isPdf =
+      file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+    const isImage =
+      file.type === 'image/png' ||
+      file.type === 'image/jpeg' ||
+      file.type === 'image/webp' ||
+      /\.(png|jpe?g|webp)$/i.test(file.name);
+
+    if (!isPdf && !isImage) {
+      setErrorMsg('Please upload a PNG, JPG, WEBP, or PDF certificate file.');
       return;
     }
-    if (file.size > 15 * 1024 * 1024) {
-      setErrorMsg('Certificate image must be under 15MB.');
+
+    if (file.size > 20 * 1024 * 1024) {
+      setErrorMsg('Certificate file must be under 20MB.');
       return;
     }
+
+    if (isPdf) {
+      void processPdfUpload(file, 1, Boolean(editingCert));
+      return;
+    }
+
+    setPdfFile(null);
+    setPdfMeta(null);
+    setIsProcessingFile(true);
     const reader = new FileReader();
     reader.onload = async (ev) => {
-      const raw = String(ev.target?.result || '');
-      const compressed = await compressCertificateImage(raw);
-      setDraft((prev) => ({ ...prev, imageDataUrl: compressed }));
+      try {
+        const raw = String(ev.target?.result || '');
+        const compressed = await compressCertificateImage(raw);
+        setDraft((prev) => ({ ...prev, imageDataUrl: compressed }));
+      } finally {
+        setIsProcessingFile(false);
+      }
+    };
+    reader.onerror = () => {
+      setIsProcessingFile(false);
+      setErrorMsg('Failed to read the selected image file.');
     };
     reader.readAsDataURL(file);
   };
@@ -251,6 +368,7 @@ export const CertificateAdminStudio: React.FC<CertificateAdminStudioProps> = ({
     lightningStyle: draft.lightningStyle,
     lightningSpeed: draft.lightningSpeed,
     screenTheme: draft.screenTheme,
+    screenColor: draft.screenColor,
     effects: draft.effects,
     status: draft.status,
     featured: draft.featured,
@@ -366,20 +484,24 @@ export const CertificateAdminStudio: React.FC<CertificateAdminStudioProps> = ({
             </div>
           )}
 
-          {/* Certificate Image Upload Dropzone */}
+          {/* Certificate Image / PDF Upload Dropzone */}
           <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-slate-300 font-bold flex items-center gap-1.5">
                 <ImageIcon className="w-4 h-4 text-emerald-400" />
-                <span>1. Certificate Image Upload</span>
+                <span>1. Certificate Upload (PDF, PNG, or JPG)</span>
               </span>
               {draft.imageDataUrl && (
                 <button
                   type="button"
-                  onClick={() => setDraft((p) => ({ ...p, imageDataUrl: '' }))}
+                  onClick={() => {
+                    setPdfFile(null);
+                    setPdfMeta(null);
+                    setDraft((p) => ({ ...p, imageDataUrl: '' }));
+                  }}
                   className="text-[11px] text-rose-400 hover:underline cursor-pointer"
                 >
-                  Remove Image
+                  Remove File
                 </button>
               )}
             </div>
@@ -401,10 +523,10 @@ export const CertificateAdminStudio: React.FC<CertificateAdminStudioProps> = ({
                 e.preventDefault();
                 setDragActive(false);
                 if (e.dataTransfer.files?.[0]) {
-                  handleImageFile(e.dataTransfer.files[0]);
+                  handleCertificateFile(e.dataTransfer.files[0]);
                 }
               }}
-              onClick={() => fileInputRef.current?.click()}
+              onClick={() => !isProcessingFile && fileInputRef.current?.click()}
               className={`border-2 border-dashed rounded-xl p-4 text-center cursor-pointer transition-all ${
                 dragActive
                   ? 'border-amber-400 bg-amber-950/30'
@@ -414,24 +536,86 @@ export const CertificateAdminStudio: React.FC<CertificateAdminStudioProps> = ({
               <input
                 ref={fileInputRef}
                 type="file"
-                accept="image/*"
+                accept=".png,.jpg,.jpeg,.webp,.pdf,image/png,image/jpeg,image/webp,application/pdf"
                 onChange={(e) => {
-                  if (e.target.files?.[0]) handleImageFile(e.target.files[0]);
+                  if (e.target.files?.[0]) {
+                    handleCertificateFile(e.target.files[0]);
+                    e.target.value = '';
+                  }
                 }}
                 className="hidden"
               />
               <div className="flex flex-col items-center gap-1.5">
-                <Upload className="w-5 h-5 text-emerald-400" />
-                <span className="text-white font-semibold">
-                  {draft.imageDataUrl
-                    ? 'Certificate image loaded — click or drop to replace'
-                    : 'Drop certificate screenshot/scan here or click to upload'}
-                </span>
-                <span className="text-[10px] text-slate-500">
-                  PNG, JPG, WEBP • Auto-compressed for secure Firestore sync
-                </span>
+                {isProcessingFile ? (
+                  <>
+                    <Loader2 className="w-5 h-5 text-amber-300 animate-spin" />
+                    <span className="text-amber-200 font-semibold">
+                      Reading certificate &amp; customizing screen...
+                    </span>
+                    <span className="text-[10px] text-slate-400">
+                      Extracting metadata and rendering high-DPI screen preview
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Upload className="w-5 h-5 text-emerald-400" />
+                    <span className="text-white font-semibold">
+                      {draft.imageDataUrl
+                        ? 'Certificate loaded — click or drop PDF / PNG / JPG to replace'
+                        : 'Drop certificate PDF, PNG, or JPG here or click to upload'}
+                    </span>
+                    <span className="text-[10px] text-slate-500">
+                      PDF (auto-reads text &amp; fits to green screen), PNG, JPG, WEBP • Auto-compressed for Firestore
+                    </span>
+                  </>
+                )}
               </div>
             </div>
+
+            {pdfMeta && pdfFile && (
+              <div className="px-3 py-2 rounded-lg bg-emerald-950/50 border border-emerald-500/40 flex flex-wrap items-center justify-between gap-2 text-[11px] text-emerald-200">
+                <span className="flex items-center gap-1.5">
+                  <FileText className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                  <span>
+                    PDF Read: <strong>{pdfFile.name}</strong>
+                    {pdfMeta.detectedIssuer ? ` • ${pdfMeta.detectedIssuer}` : ''}
+                    {pdfMeta.detectedCredentialId ? ` • #${pdfMeta.detectedCredentialId}` : ''}
+                  </span>
+                </span>
+
+                {pdfMeta.pageCount > 1 && (
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      disabled={isProcessingFile || pdfMeta.currentPage <= 1}
+                      onClick={() =>
+                        void processPdfUpload(pdfFile, pdfMeta.currentPage - 1, true)
+                      }
+                      className="p-1 rounded bg-slate-900 border border-emerald-500/30 text-emerald-300 disabled:opacity-40 cursor-pointer"
+                      title="Previous PDF page"
+                    >
+                      <ChevronLeft className="w-3 h-3" />
+                    </button>
+                    <span className="px-1.5 text-[10px]">
+                      Page {pdfMeta.currentPage}/{pdfMeta.pageCount}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={
+                        isProcessingFile || pdfMeta.currentPage >= pdfMeta.pageCount
+                      }
+                      onClick={() =>
+                        void processPdfUpload(pdfFile, pdfMeta.currentPage + 1, true)
+                      }
+                      className="p-1 rounded bg-slate-900 border border-emerald-500/30 text-emerald-300 disabled:opacity-40 cursor-pointer"
+                      title="Next PDF page"
+                    >
+                      <ChevronRight className="w-3 h-3" />
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Core Details & Live Notes */}
@@ -678,7 +862,11 @@ export const CertificateAdminStudio: React.FC<CertificateAdminStudioProps> = ({
                       key={themeOpt.id}
                       type="button"
                       onClick={() =>
-                        setDraft((p) => ({ ...p, screenTheme: themeOpt.id }))
+                        setDraft((p) => ({
+                          ...p,
+                          screenTheme: themeOpt.id,
+                          screenColor: getDefaultScreenColorForTheme(themeOpt.id),
+                        }))
                       }
                       className={`px-2.5 py-2 rounded-lg border text-[11px] text-left cursor-pointer transition-all ${
                         draft.screenTheme === themeOpt.id
@@ -690,6 +878,69 @@ export const CertificateAdminStudio: React.FC<CertificateAdminStudioProps> = ({
                     </button>
                   ))}
                 </div>
+              </div>
+            </div>
+
+            {/* Inner Screen & Div Custom Color Picker */}
+            <div className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className="text-slate-300 font-semibold">
+                  Inner Screen &amp; Div Color (Borders, Glow &amp; HUD)
+                </label>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDraft((p) => ({ ...p, screenColor: p.borderColor }))
+                    }
+                    className="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-[10px] text-amber-300 hover:border-amber-400 cursor-pointer"
+                  >
+                    Match Border
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDraft((p) => ({ ...p, screenColor: p.lightningColor }))
+                    }
+                    className="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-[10px] text-cyan-300 hover:border-cyan-400 cursor-pointer"
+                  >
+                    Match Lightning
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {SCREEN_COLOR_SWATCHES.map((sw) => (
+                  <button
+                    key={sw.hex}
+                    type="button"
+                    onClick={() => setDraft((p) => ({ ...p, screenColor: sw.hex }))}
+                    className={`px-2.5 py-1 rounded-lg border text-[11px] flex items-center gap-1.5 cursor-pointer ${
+                      draft.screenColor.toUpperCase() === sw.hex
+                        ? 'border-white bg-slate-800 text-white font-bold'
+                        : 'border-slate-800 bg-slate-950 text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    <span
+                      className={`w-3 h-3 rounded-full border border-white/30 ${sw.dotClass}`}
+                    />
+                    <span>{sw.label}</span>
+                  </button>
+                ))}
+                <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-300 cursor-pointer">
+                  <span>Custom:</span>
+                  <input
+                    type="color"
+                    value={draft.screenColor}
+                    onChange={(e) =>
+                      setDraft((p) => ({
+                        ...p,
+                        screenColor: e.target.value.toUpperCase(),
+                      }))
+                    }
+                    className="w-6 h-5 bg-transparent cursor-pointer"
+                  />
+                </label>
               </div>
             </div>
 
@@ -828,12 +1079,14 @@ export const CertificateAdminStudio: React.FC<CertificateAdminStudioProps> = ({
             )}
             <button
               type="submit"
-              disabled={isSaving}
+              disabled={isSaving || isProcessingFile}
               className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold cursor-pointer disabled:opacity-50"
             >
               <Check className="w-4 h-4" />
               <span>
-                {isSaving
+                {isProcessingFile
+                  ? 'READING PDF...'
+                  : isSaving
                   ? 'SYNCING TO FIRESTORE...'
                   : editingCert
                   ? 'SAVE CERTIFICATE CHANGES'

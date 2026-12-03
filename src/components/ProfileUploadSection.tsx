@@ -9,22 +9,29 @@ import {
   AlertCircle,
   Sparkles,
 } from 'lucide-react';
-import { motion } from 'motion/react';
-import { useProfilePicture } from '../context/ProfilePictureContext';
+import { useProfilePicture, PortraitPosition } from '../context/ProfilePictureContext';
 import { useAuth } from '../context/AuthContext';
-import { ElectricBorder } from './ElectricBorder';
+import { useSiteConfig } from '../context/SiteConfigContext';
+
+const POSITION_OPTIONS: { label: string; value: PortraitPosition }[] = [
+  { label: 'Top / Face', value: '50% 12%' },
+  { label: 'Upper Center', value: '50% 25%' },
+  { label: 'Center', value: '50% 45%' },
+  { label: 'Lower', value: '50% 65%' },
+];
 
 export const ProfileUploadSection: React.FC = () => {
-  const { isAdmin } = useAuth();
+  const { isAdmin, openAdminPanel } = useAuth();
+  const { themeConfig } = useSiteConfig();
   const {
     avatarUrl,
     isFullFit,
+    objectPosition,
+    setObjectPosition,
     setIsFullFit,
     uploadAvatar,
     resetAvatar,
   } = useProfilePicture();
-
-  if (!isAdmin) return null;
 
   const [dragActive, setDragActive] = useState(false);
   const [selectedFileUrl, setSelectedFileUrl] = useState<string | null>(null);
@@ -34,17 +41,19 @@ export const ProfileUploadSection: React.FC = () => {
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  if (!isAdmin) return null;
+
   const processSelectedFile = (file: File) => {
     setFeedbackError(null);
     setUploadSuccess(false);
 
     if (!file.type.startsWith('image/')) {
-      setFeedbackError('Invalid file type. Please upload a standard image file (PNG, JPG, WEBP, etc.).');
+      setFeedbackError('Invalid file type. Please upload PNG, JPG, or WEBP.');
       return;
     }
 
     if (file.size > 20 * 1024 * 1024) {
-      setFeedbackError('File is larger than 20MB. Please select an image under 20MB.');
+      setFeedbackError('File is larger than 20MB.');
       return;
     }
 
@@ -58,7 +67,6 @@ export const ProfileUploadSection: React.FC = () => {
       const dataUrl = e.target?.result as string;
       setSelectedFileUrl(dataUrl);
 
-      // Measure dimensions
       const img = new Image();
       img.onload = () => {
         setFileMeta({
@@ -75,11 +83,8 @@ export const ProfileUploadSection: React.FC = () => {
   const handleDrag = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (e.type === 'dragenter' || e.type === 'dragover') {
-      setDragActive(true);
-    } else if (e.type === 'dragleave') {
-      setDragActive(false);
-    }
+    if (e.type === 'dragenter' || e.type === 'dragover') setDragActive(true);
+    else if (e.type === 'dragleave') setDragActive(false);
   };
 
   const handleDrop = (e: React.DragEvent) => {
@@ -122,199 +127,211 @@ export const ProfileUploadSection: React.FC = () => {
   };
 
   return (
-    <section id="photo-upload" className="py-16 relative bg-[#090D14] border-t border-b border-cyan-500/20">
+    <section id="photo-upload" className="py-14 bg-[#0D1728] border-y border-slate-800">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-8">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950/60 border border-cyan-500/40 text-xs font-mono text-cyan-300 mb-3">
-            <Camera className="w-3.5 h-3.5 text-cyan-400" />
-            <span>PROFILE PHOTO</span>
+          <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.16em] text-[#A3E635] mb-2">
+            <Camera className="w-3.5 h-3.5" />
+            <span>Admin Portrait Studio</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-bold font-mono text-white tracking-tight">
-            Profile Photo
+          <h2 className="text-2xl sm:text-3xl font-bold text-[#F8FAFC]">
+            Profile Photo & Framing
           </h2>
-          <p className="mt-2 text-xs sm:text-sm text-slate-400 font-sans">
-            Upload or update your profile picture.
+          <p className="mt-2 text-sm text-[#94A3B8]">
+            Upload your real photograph and adjust object-position alignment across Hero, About, and CV views.
           </p>
         </div>
 
-        {/* Main Console Box */}
-        <ElectricBorder color="#00F0FF" speed={1.05} chaos={0.12} borderRadius={16}>
-          <div className="bg-[#0D1527] border border-cyan-500/30 rounded-2xl p-6 sm:p-8 shadow-2xl font-mono">
-            
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              
-              {/* Left Column: Dropzone & File Selector */}
-              <div className="lg:col-span-7 space-y-4">
-                <div
-                  onDragEnter={handleDrag}
-                  onDragLeave={handleDrag}
-                  onDragOver={handleDrag}
-                  onDrop={handleDrop}
-                  onClick={() => fileInputRef.current?.click()}
-                  className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-all duration-200 ${
-                    dragActive
-                      ? 'border-cyan-400 bg-cyan-950/50 shadow-[0_0_25px_rgba(0,240,255,0.3)] scale-[1.01]'
-                      : 'border-slate-700 hover:border-cyan-500/60 bg-slate-950/70 hover:bg-slate-900/80'
-                  }`}
-                >
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={handleInputChange}
-                    className="hidden"
-                  />
+        <div className="fx-card bg-[#111F33] border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-7 space-y-4">
+              <div
+                onDragEnter={handleDrag}
+                onDragLeave={handleDrag}
+                onDragOver={handleDrag}
+                onDrop={handleDrop}
+                onClick={() => fileInputRef.current?.click()}
+                className={`border-2 border-dashed rounded-xl p-7 text-center cursor-pointer transition-all ${
+                  dragActive
+                    ? 'border-[#A3E635] bg-[#0D1728]'
+                    : 'border-slate-700 hover:border-[#A3E635]/60 bg-[#080E19]/60'
+                }`}
+              >
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleInputChange}
+                  className="hidden"
+                />
 
-                  <div className="flex flex-col items-center justify-center gap-3">
-                    <div className="w-14 h-14 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shadow-inner">
-                      <Upload className="w-7 h-7" />
-                    </div>
-                    <div>
-                      <p className="text-base font-bold text-white">
-                        Click to browse or drop photo
-                      </p>
-                      <p className="text-xs text-slate-400 font-sans mt-1">
-                        Select an image file from your device
-                      </p>
-                    </div>
-                    <span className="text-[10px] text-slate-500 uppercase tracking-widest bg-slate-900 px-3 py-1 rounded-full border border-slate-800">
-                      PNG, JPG, WEBP (Max 20MB)
-                    </span>
+                <div className="flex flex-col items-center justify-center gap-2.5">
+                  <div className="w-12 h-12 rounded-xl bg-[#0D1728] border border-[#A3E635]/30 flex items-center justify-center text-[#A3E635]">
+                    <Upload className="w-6 h-6" />
+                  </div>
+                  <p className="text-sm font-semibold text-[#F8FAFC]">
+                    Click to browse or drop portrait image
+                  </p>
+                  <span className="text-xs font-mono text-[#94A3B8]">
+                    PNG, JPG, WEBP (Max 20MB)
+                  </span>
+                </div>
+              </div>
+
+              {fileMeta && (
+                <div className="p-3 rounded-lg bg-[#080E19] border border-slate-700 text-xs flex flex-wrap items-center justify-between gap-2 font-mono">
+                  <div className="flex items-center gap-2">
+                    <ImageIcon className="w-4 h-4 text-[#A3E635] shrink-0" />
+                    <span className="text-[#F8FAFC] truncate max-w-xs">{fileMeta.name}</span>
+                  </div>
+                  <div className="flex items-center gap-3 text-[11px] text-[#94A3B8]">
+                    <span>{fileMeta.size}</span>
+                    {fileMeta.dimensions && <span className="text-[#22D3EE]">{fileMeta.dimensions}</span>}
                   </div>
                 </div>
+              )}
 
-                {/* File Information strip if loaded */}
-                {fileMeta && (
-                  <div className="p-3 rounded-lg bg-cyan-950/40 border border-cyan-500/30 text-xs flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <ImageIcon className="w-4 h-4 text-cyan-400 shrink-0" />
-                      <span className="text-white font-semibold truncate max-w-xs">{fileMeta.name}</span>
-                    </div>
-                    <div className="flex items-center gap-3 text-[11px] text-slate-400">
-                      <span>{fileMeta.size}</span>
-                      {fileMeta.dimensions && (
-                        <span className="text-cyan-300">{fileMeta.dimensions}</span>
-                      )}
-                    </div>
-                  </div>
-                )}
+              {feedbackError && (
+                <div className="p-3 rounded-lg bg-rose-950/60 border border-rose-500/40 text-rose-300 text-xs flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{feedbackError}</span>
+                </div>
+              )}
 
-                {/* Error Banner */}
-                {feedbackError && (
-                  <div className="p-3 rounded-lg bg-red-950/60 border border-red-500/40 text-red-300 text-xs flex items-center gap-2 font-sans">
-                    <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
-                    <span>{feedbackError}</span>
-                  </div>
-                )}
+              {uploadSuccess && (
+                <div className="p-3 rounded-lg bg-[#080E19] border border-[#A3E635]/40 text-[#A3E635] text-xs flex items-center gap-2 font-mono">
+                  <Check className="w-4 h-4 shrink-0" />
+                  <span>Portrait updated across the portfolio.</span>
+                </div>
+              )}
 
-                {/* Success Banner */}
-                {uploadSuccess && (
-                  <div className="p-3 rounded-lg bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 text-xs flex items-center gap-2 font-mono">
-                    <Check className="w-4 h-4 shrink-0 text-emerald-400" />
-                    <span>AVATAR SYNCHRONIZED: Successfully applied across all portfolio modules!</span>
-                  </div>
-                )}
-
-                {/* Framing Mode Toggle */}
-                <div className="flex items-center justify-between text-xs py-2 px-3 rounded-lg bg-slate-950/60 border border-slate-800 font-sans">
-                  <span className="text-slate-300 flex items-center gap-1.5 font-mono text-[11px]">
-                    <ShieldCheck className="w-4 h-4 text-cyan-400" />
+              <div className="space-y-2.5 p-3.5 rounded-xl bg-[#080E19]/70 border border-slate-800 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[#94A3B8] flex items-center gap-1.5 font-mono">
+                    <ShieldCheck className="w-4 h-4 text-[#A3E635]" />
                     Display Framing:
                   </span>
                   <div className="flex items-center gap-2 font-mono">
                     <button
                       type="button"
                       onClick={() => setIsFullFit(false)}
-                      className={`px-3 py-1 rounded text-xs transition-all cursor-pointer ${
+                      className={`px-3 py-1 rounded text-xs cursor-pointer ${
                         !isFullFit
-                          ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400 font-bold'
-                          : 'text-slate-400 hover:text-white'
+                          ? 'bg-[#A3E635] text-[#080E19] font-semibold'
+                          : 'bg-[#111F33] text-[#94A3B8] hover:text-white'
                       }`}
                     >
-                      Fill Frame (Cover)
+                      Cover (Crop)
                     </button>
                     <button
                       type="button"
                       onClick={() => setIsFullFit(true)}
-                      className={`px-3 py-1 rounded text-xs transition-all cursor-pointer ${
+                      className={`px-3 py-1 rounded text-xs cursor-pointer ${
                         isFullFit
-                          ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400 font-bold'
-                          : 'text-slate-400 hover:text-white'
+                          ? 'bg-[#A3E635] text-[#080E19] font-semibold'
+                          : 'bg-[#111F33] text-[#94A3B8] hover:text-white'
                       }`}
                     >
-                      Show Whole Image (Contain)
+                      Contain (Full)
                     </button>
                   </div>
                 </div>
 
-                {/* Action Buttons */}
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                  <button
-                    type="button"
-                    onClick={handleResetToDefault}
-                    className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors cursor-pointer"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    <span>Reset to Default Image</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={!selectedFileUrl || isUploading}
-                    onClick={handleApplyPicture}
-                    className={`px-5 py-2.5 rounded-xl text-xs font-bold font-mono flex items-center gap-2 transition-all cursor-pointer ${
-                      selectedFileUrl
-                        ? 'bg-cyan-400 hover:bg-cyan-300 text-slate-950 shadow-[0_0_20px_rgba(0,240,255,0.4)]'
-                        : 'bg-slate-800 text-slate-500 cursor-not-allowed'
-                    }`}
-                  >
-                    {isUploading ? (
-                      <span>SYNCHRONIZING...</span>
-                    ) : (
-                      <>
-                        <Sparkles className="w-4 h-4" />
-                        <span>APPLY AS PROFILE PICTURE</span>
-                      </>
-                    )}
-                  </button>
-                </div>
+                {!isFullFit && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+                    <span className="text-[#94A3B8] font-mono">Object Position:</span>
+                    <div className="flex flex-wrap items-center gap-1.5 font-mono">
+                      {POSITION_OPTIONS.map((opt) => (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          onClick={() => setObjectPosition(opt.value)}
+                          className={`px-2.5 py-1 rounded text-[11px] cursor-pointer ${
+                            objectPosition === opt.value
+                              ? 'bg-[#22D3EE]/20 text-[#22D3EE] border border-[#22D3EE]/50 font-semibold'
+                              : 'bg-[#111F33] text-[#94A3B8] hover:text-white'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
-              {/* Right Column: Live Comparison Cards */}
-              <div className="lg:col-span-5 flex flex-col items-center justify-center bg-slate-950/80 p-6 rounded-xl border border-slate-800">
-                <span className="text-xs uppercase tracking-widest text-cyan-400 font-bold mb-4 flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4" /> LIVE PREVIEW TELEMETRY
-                </span>
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={handleResetToDefault}
+                  className="flex items-center gap-1.5 text-xs text-[#94A3B8] hover:text-white transition-colors cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Reset to Default</span>
+                </button>
 
-                <div className="relative w-44 h-44 sm:w-52 sm:h-52 rounded-2xl bg-slate-900 border-2 border-cyan-400/80 shadow-[0_0_30px_rgba(0,240,255,0.3)] overflow-hidden flex items-center justify-center">
-                  <img
-                    src={selectedFileUrl || avatarUrl}
-                    alt="Profile Avatar"
-                    referrerPolicy="no-referrer"
-                    className={`w-full h-full transition-all ${
-                      isFullFit ? 'object-contain' : 'object-cover object-[center_20%]'
-                    }`}
-                  />
-                  <div className="absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-emerald-400 border border-slate-950 animate-pulse" />
-                </div>
-
-                <div className="mt-4 text-center">
-                  <span className="text-xs text-slate-300 font-bold block">
-                    SEMAKULA BRIAN MAGALA
-                  </span>
-                  <span className="text-[11px] text-emerald-400 block mt-0.5">
-                    {selectedFileUrl ? 'UNSAVED STAGED PHOTO' : 'ACTIVE IN PORTFOLIO'}
-                  </span>
-                </div>
+                <button
+                  type="button"
+                  disabled={!selectedFileUrl || isUploading}
+                  onClick={handleApplyPicture}
+                  className={`px-5 py-2.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
+                    selectedFileUrl
+                      ? 'bg-[#A3E635] hover:bg-[#84CC16] text-[#080E19]'
+                      : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                  }`}
+                >
+                  <Check className="w-4 h-4" />
+                  <span>{isUploading ? 'Saving...' : 'Apply Portrait'}</span>
+                </button>
               </div>
-
             </div>
 
+            <div className="flex flex-col items-center justify-center bg-[#080E19] p-6 rounded-xl border border-slate-800 lg:col-span-5">
+              <span className="text-xs font-mono uppercase tracking-wider text-[#22D3EE] mb-4">
+                Live Portrait Preview
+              </span>
+              <div
+                className={`relative w-48 h-48 ${
+                  themeConfig.profileFrameStyle === 'circle'
+                    ? 'rounded-full'
+                    : themeConfig.profileFrameStyle === 'cyber-chamfer'
+                    ? 'profile-chamfer'
+                    : 'rounded-2xl'
+                } bg-[#111F33] profile-frame-border overflow-hidden flex items-center justify-center shadow-lg`}
+              >
+                <img
+                  src={selectedFileUrl || avatarUrl}
+                  alt="Brian Semakula Magala portrait preview"
+                  referrerPolicy="no-referrer"
+                  style={!isFullFit ? { objectPosition } : undefined}
+                  className={`w-full h-full ${isFullFit ? 'object-contain' : 'object-cover'}`}
+                />
+                {themeConfig.profileHoloShimmer && (
+                  <>
+                    <div aria-hidden="true" className="absolute inset-0 pointer-events-none profile-holo-prism z-10" />
+                    <div aria-hidden="true" className="absolute inset-0 pointer-events-none overflow-hidden z-10">
+                      <div className="absolute inset-y-0 left-0 w-1/2 profile-holo-shimmer" />
+                    </div>
+                  </>
+                )}
+              </div>
+              <p className="mt-4 text-xs font-semibold text-[#F8FAFC]">
+                BRIAN SEMAKULA MAGALA
+              </p>
+              <p className="text-[11px] font-mono text-[#94A3B8] mt-0.5">
+                {selectedFileUrl ? 'Staged upload (unsaved)' : 'Active portfolio portrait'}
+              </p>
+              <button
+                type="button"
+                onClick={() => openAdminPanel('appearance')}
+                className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#111F33] border border-[#22D3EE]/40 text-[11px] font-mono text-[#22D3EE] hover:border-[#22D3EE] transition-colors cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Customize Holo Shimmer & Borders</span>
+              </button>
+            </div>
           </div>
-        </ElectricBorder>
-
+        </div>
       </div>
     </section>
   );
