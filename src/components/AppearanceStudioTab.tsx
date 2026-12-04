@@ -22,8 +22,8 @@ import {
   SiteThemeSettings,
 } from '../types';
 import { DEFAULT_SITE_THEME, useSiteConfig } from '../context/SiteConfigContext';
-import { useProfilePicture } from '../context/ProfilePictureContext';
 import { MatrixCyberBackground } from './MatrixCyberBackground';
+import { CyberPortraitFrame } from './CyberPortraitFrame';
 
 interface AppearanceStudioTabProps {
   onFeedback: (feedback: { type: 'success' | 'error'; message: string }) => void;
@@ -198,7 +198,6 @@ export const AppearanceStudioTab: React.FC<AppearanceStudioTabProps> = ({
     updateThemeConfig,
     resetThemeConfig,
   } = useSiteConfig();
-  const { avatarUrl, isFullFit, objectPosition } = useProfilePicture();
 
   const [draft, setDraft] = useState<SiteThemeSettings>(themeConfig);
   const [previousTheme, setPreviousTheme] = useState<SiteThemeSettings | null>(() => {
@@ -444,43 +443,12 @@ export const AppearanceStudioTab: React.FC<AppearanceStudioTabProps> = ({
                 </div>
               </div>
 
-              {/* Mini Portrait Preview with Holo Shimmer */}
+              {/* Live Animated Cyber Portrait Preview */}
               <div className={`relative shrink-0 ${previewViewport === 'mobile' ? 'order-1' : ''}`}>
-                <div
-                  className={
-                    isChamfer ? 'profile-chamfer profile-chamfer-border' : ''
-                  }
-                >
-                  <div
-                    className={`relative ${
-                      previewViewport === 'mobile' ? 'w-24 h-24' : 'w-32 h-32'
-                    } ${previewFrameClass} bg-[#111F33] ${
-                      isChamfer ? '' : 'profile-frame-border'
-                    } overflow-hidden`}
-                  >
-                    <img
-                      src={avatarUrl}
-                      alt="Hero live preview portrait"
-                      referrerPolicy="no-referrer"
-                      style={!isFullFit ? { objectPosition } : undefined}
-                      className={`w-full h-full ${isFullFit ? 'object-contain' : 'object-cover'}`}
-                    />
-                    {draft.profileHoloShimmer && (
-                      <>
-                        <div
-                          aria-hidden="true"
-                          className="absolute inset-0 pointer-events-none profile-holo-prism z-10"
-                        />
-                        <div
-                          aria-hidden="true"
-                          className="absolute inset-0 pointer-events-none overflow-hidden z-10"
-                        >
-                          <div className="absolute inset-y-0 left-0 w-1/2 profile-holo-shimmer" />
-                        </div>
-                      </>
-                    )}
-                  </div>
-                </div>
+                <CyberPortraitFrame
+                  themeOverride={draft}
+                  compactSizePx={previewViewport === 'mobile' ? 128 : 162}
+                />
               </div>
             </div>
           </div>

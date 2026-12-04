@@ -129,7 +129,10 @@ export const ProfileUploadModal: React.FC = () => {
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+      <div
+        key="profile-upload-modal"
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+      >
         <motion.div
           initial={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -349,6 +352,17 @@ export const ProfileUploadModal: React.FC = () => {
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Restore Default</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    closeUploadModal();
+                    openAdminPanel('portrait');
+                  }}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#111F33] border border-[#00FF41]/40 text-[11px] font-mono text-[#A3E635] hover:border-[#00FF41] transition-colors cursor-pointer"
+                >
+                  <Sparkles className="w-3 h-3" />
+                  <span>Full Portrait Studio (Cutout & Rings)</span>
                 </button>
                 <button
                   type="button"

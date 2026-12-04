@@ -701,7 +701,7 @@ export const MatrixCyberBackground: React.FC<MatrixCyberBackgroundProps> = ({
             { cx: 424, cy: 670, r: 3.1, fill: 'var(--hero-accent, #00FF41)', delay: false },
           ].map((node, idx) => (
             <g
-              key={idx}
+              key={`node-${side}-${idx}`}
               className={node.delay ? 'matrix-node-pulse-delay' : 'matrix-node-pulse'}
             >
               <circle

@@ -18,6 +18,10 @@ import {
   BackgroundPatternStyle,
   BorderTransitionSpeed,
   BorderTransitionStyle,
+  PortraitAlignMode,
+  PortraitDirection,
+  PortraitSizeMode,
+  PortraitStudioSettings,
   ProfileBorderGlow,
   ProfileFrameStyle,
   ShimmerSpeed,
@@ -72,6 +76,31 @@ export const DEFAULT_SITE_THEME: SiteThemeSettings = {
   heroMatrixEnabled: true,
   heroCircuitEnabled: true,
   heroNodesEnabled: true,
+};
+
+export const DEFAULT_PORTRAIT_STUDIO: PortraitStudioSettings = {
+  portraitZoom: 108,
+  portraitOffsetX: 0,
+  portraitOffsetY: -8,
+  subjectScale: 102,
+  edgeFeather: 4,
+  cutoutEnabled: false,
+  rimLightIntensity: 72,
+  animationEnabled: true,
+  ringSpeed: 54,
+  ringDirection: 'clockwise',
+  glowIntensity: 74,
+  particleSpeed: 52,
+  iconAnimationEnabled: true,
+  bgAnimationIntensity: 68,
+  primaryNeonColor: '#00FF41',
+  secondaryAccentColor: '#00E5FF',
+  bgColor: '#020604',
+  ringThickness: 2,
+  ringCount: 4,
+  portraitSize: 'standard',
+  portraitPosition: 'center',
+  iconsVisible: true,
 };
 
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
@@ -221,18 +250,145 @@ function sanitizeSiteTheme(input: SiteThemeSettings): SiteThemeSettings {
   };
 }
 
+export function sanitizePortraitStudio(
+  input: Partial<PortraitStudioSettings>
+): PortraitStudioSettings {
+  return {
+    portraitZoom: sanitizeIntRange(
+      input.portraitZoom,
+      100,
+      240,
+      DEFAULT_PORTRAIT_STUDIO.portraitZoom
+    ),
+    portraitOffsetX: sanitizeIntRange(
+      input.portraitOffsetX,
+      -50,
+      50,
+      DEFAULT_PORTRAIT_STUDIO.portraitOffsetX
+    ),
+    portraitOffsetY: sanitizeIntRange(
+      input.portraitOffsetY,
+      -50,
+      50,
+      DEFAULT_PORTRAIT_STUDIO.portraitOffsetY
+    ),
+    subjectScale: sanitizeIntRange(
+      input.subjectScale,
+      75,
+      135,
+      DEFAULT_PORTRAIT_STUDIO.subjectScale
+    ),
+    edgeFeather: sanitizeIntRange(
+      input.edgeFeather,
+      0,
+      24,
+      DEFAULT_PORTRAIT_STUDIO.edgeFeather
+    ),
+    cutoutEnabled:
+      typeof input.cutoutEnabled === 'boolean'
+        ? input.cutoutEnabled
+        : DEFAULT_PORTRAIT_STUDIO.cutoutEnabled,
+    rimLightIntensity: sanitizeIntRange(
+      input.rimLightIntensity,
+      0,
+      100,
+      DEFAULT_PORTRAIT_STUDIO.rimLightIntensity
+    ),
+    animationEnabled:
+      typeof input.animationEnabled === 'boolean'
+        ? input.animationEnabled
+        : DEFAULT_PORTRAIT_STUDIO.animationEnabled,
+    ringSpeed: sanitizeIntRange(
+      input.ringSpeed,
+      10,
+      100,
+      DEFAULT_PORTRAIT_STUDIO.ringSpeed
+    ),
+    ringDirection: sanitizeEnum<PortraitDirection>(
+      input.ringDirection,
+      ['clockwise', 'counterclockwise'],
+      DEFAULT_PORTRAIT_STUDIO.ringDirection
+    ),
+    glowIntensity: sanitizeIntRange(
+      input.glowIntensity,
+      0,
+      100,
+      DEFAULT_PORTRAIT_STUDIO.glowIntensity
+    ),
+    particleSpeed: sanitizeIntRange(
+      input.particleSpeed,
+      0,
+      100,
+      DEFAULT_PORTRAIT_STUDIO.particleSpeed
+    ),
+    iconAnimationEnabled:
+      typeof input.iconAnimationEnabled === 'boolean'
+        ? input.iconAnimationEnabled
+        : DEFAULT_PORTRAIT_STUDIO.iconAnimationEnabled,
+    bgAnimationIntensity: sanitizeIntRange(
+      input.bgAnimationIntensity,
+      0,
+      100,
+      DEFAULT_PORTRAIT_STUDIO.bgAnimationIntensity
+    ),
+    primaryNeonColor: sanitizeHexColor(
+      input.primaryNeonColor,
+      DEFAULT_PORTRAIT_STUDIO.primaryNeonColor
+    ),
+    secondaryAccentColor: sanitizeHexColor(
+      input.secondaryAccentColor,
+      DEFAULT_PORTRAIT_STUDIO.secondaryAccentColor
+    ),
+    bgColor: sanitizeHexColor(
+      input.bgColor,
+      DEFAULT_PORTRAIT_STUDIO.bgColor
+    ),
+    ringThickness: sanitizeIntRange(
+      input.ringThickness,
+      1,
+      6,
+      DEFAULT_PORTRAIT_STUDIO.ringThickness
+    ),
+    ringCount: sanitizeIntRange(
+      input.ringCount,
+      2,
+      5,
+      DEFAULT_PORTRAIT_STUDIO.ringCount
+    ),
+    portraitSize: sanitizeEnum<PortraitSizeMode>(
+      input.portraitSize,
+      ['compact', 'standard', 'large'],
+      DEFAULT_PORTRAIT_STUDIO.portraitSize
+    ),
+    portraitPosition: sanitizeEnum<PortraitAlignMode>(
+      input.portraitPosition,
+      ['left', 'center', 'right'],
+      DEFAULT_PORTRAIT_STUDIO.portraitPosition
+    ),
+    iconsVisible:
+      typeof input.iconsVisible === 'boolean'
+        ? input.iconsVisible
+        : DEFAULT_PORTRAIT_STUDIO.iconsVisible,
+  };
+}
+
 interface SiteConfigContextType {
   siteConfig: SiteConfigSettings;
   themeConfig: SiteThemeSettings;
+  portraitConfig: PortraitStudioSettings;
   loading: boolean;
   hasRemoteConfig: boolean;
   hasRemoteTheme: boolean;
+  hasRemotePortrait: boolean;
   lastSyncedAt: string | null;
   lastThemeSyncedAt: string | null;
+  lastPortraitSyncedAt: string | null;
   updateSiteConfig: (next: SiteConfigSettings) => Promise<void>;
   resetSiteConfig: () => Promise<void>;
   updateThemeConfig: (next: SiteThemeSettings) => Promise<void>;
   resetThemeConfig: () => Promise<void>;
+  updatePortraitConfig: (next: PortraitStudioSettings) => Promise<void>;
+  resetPortraitConfig: () => Promise<void>;
 }
 
 const SiteConfigContext = createContext<SiteConfigContextType | undefined>(
@@ -312,11 +468,15 @@ export const SiteConfigProvider: React.FC<{ children: React.ReactNode }> = ({
     useState<SiteConfigSettings>(DEFAULT_SITE_CONFIG);
   const [themeConfig, setThemeConfig] =
     useState<SiteThemeSettings>(DEFAULT_SITE_THEME);
+  const [portraitConfig, setPortraitConfig] =
+    useState<PortraitStudioSettings>(DEFAULT_PORTRAIT_STUDIO);
   const [loading, setLoading] = useState(true);
   const [hasRemoteConfig, setHasRemoteConfig] = useState(false);
   const [hasRemoteTheme, setHasRemoteTheme] = useState(false);
+  const [hasRemotePortrait, setHasRemotePortrait] = useState(false);
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [lastThemeSyncedAt, setLastThemeSyncedAt] = useState<string | null>(null);
+  const [lastPortraitSyncedAt, setLastPortraitSyncedAt] = useState<string | null>(null);
 
   useEffect(() => {
     const settingsRef = doc(db, 'siteConfig', 'settings');
@@ -448,6 +608,36 @@ export const SiteConfigProvider: React.FC<{ children: React.ReactNode }> = ({
     return () => unsubscribe();
   }, []);
 
+  useEffect(() => {
+    const portraitRef = doc(db, 'siteConfig', 'portrait');
+    const unsubscribe = onSnapshot(
+      portraitRef,
+      (snap) => {
+        if (snap.exists()) {
+          const data = snap.data() as Partial<PortraitStudioSettings> & {
+            updatedAt?: { toDate?: () => Date };
+          };
+          setPortraitConfig(sanitizePortraitStudio(data));
+          setHasRemotePortrait(true);
+          const updatedAt =
+            data.updatedAt && typeof data.updatedAt.toDate === 'function'
+              ? data.updatedAt.toDate().toLocaleString()
+              : new Date().toLocaleTimeString();
+          setLastPortraitSyncedAt(updatedAt);
+        } else {
+          setPortraitConfig(DEFAULT_PORTRAIT_STUDIO);
+          setHasRemotePortrait(false);
+          setLastPortraitSyncedAt(null);
+        }
+      },
+      (err) => {
+        console.warn('Site portrait listener warning:', err.message);
+      }
+    );
+
+    return () => unsubscribe();
+  }, []);
+
   const updateSiteConfig = useCallback(
     async (next: SiteConfigSettings) => {
       if (!isAdmin || !user) {
@@ -510,20 +700,56 @@ export const SiteConfigProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   }, [isAdmin, user]);
 
+  const updatePortraitConfig = useCallback(
+    async (next: PortraitStudioSettings) => {
+      if (!isAdmin || !user) {
+        throw new Error('Only the main admin can update portrait studio settings.');
+      }
+
+      const sanitized = sanitizePortraitStudio(next);
+      try {
+        await setDoc(doc(db, 'siteConfig', 'portrait'), {
+          ...sanitized,
+          updatedBy: user.uid,
+          updatedAt: serverTimestamp(),
+        });
+      } catch (err) {
+        handleFirestoreError(err, OperationType.WRITE, 'siteConfig/portrait');
+      }
+    },
+    [isAdmin, user]
+  );
+
+  const resetPortraitConfig = useCallback(async () => {
+    if (!isAdmin || !user) {
+      throw new Error('Only the main admin can reset portrait studio settings.');
+    }
+    try {
+      await deleteDoc(doc(db, 'siteConfig', 'portrait'));
+    } catch (err) {
+      handleFirestoreError(err, OperationType.DELETE, 'siteConfig/portrait');
+    }
+  }, [isAdmin, user]);
+
   return (
     <SiteConfigContext.Provider
       value={{
         siteConfig,
         themeConfig,
+        portraitConfig,
         loading,
         hasRemoteConfig,
         hasRemoteTheme,
+        hasRemotePortrait,
         lastSyncedAt,
         lastThemeSyncedAt,
+        lastPortraitSyncedAt,
         updateSiteConfig,
         resetSiteConfig,
         updateThemeConfig,
         resetThemeConfig,
+        updatePortraitConfig,
+        resetPortraitConfig,
       }}
     >
       {children}

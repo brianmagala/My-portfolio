@@ -304,17 +304,16 @@ export const CertificatesProvider: React.FC<{ children: React.ReactNode }> = ({
     const remoteMap = new Map<string, CertificateItem>();
     for (const item of remoteCerts) {
       const { sortOrder: _ignore, ...clean } = item;
-      remoteMap.set(clean.id, clean);
+      if (!remoteMap.has(clean.id)) {
+        remoteMap.set(clean.id, clean);
+      }
     }
 
     const builtInMerged = DEFAULT_CERTIFICATES.filter(
       (def) => !remoteMap.has(def.id) && (isAdmin || def.status === 'Published')
     );
 
-    const list = [
-      ...remoteCerts.map(({ sortOrder: _ignore, ...rest }) => rest),
-      ...builtInMerged,
-    ];
+    const list = [...Array.from(remoteMap.values()), ...builtInMerged];
     return list.sort((a, b) => Number(b.featured) - Number(a.featured));
   }, [isAdmin, remoteCerts]);
 

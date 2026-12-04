@@ -179,16 +179,24 @@ export const LabsProvider: React.FC<{ children: React.ReactNode }> = ({
   }, [authReady, isAdmin]);
 
   const labs = useMemo(() => {
-    const remoteSlugs = new Set(remoteLabs.map((l) => l.slug));
+    const remoteById = new Map<string, LabItem>();
+    const remoteSlugs = new Set<string>();
+    for (const item of remoteLabs) {
+      const { sortOrder: _ignore, ...clean } = item;
+      if (!remoteById.has(clean.id)) {
+        remoteById.set(clean.id, clean);
+      }
+      remoteSlugs.add(clean.slug);
+    }
+
     const defaultsFiltered = DEFAULT_LABS.filter(
       (builtIn) =>
+        !remoteById.has(builtIn.id) &&
         !remoteSlugs.has(builtIn.slug) &&
         (isAdmin || builtIn.status !== 'Archived')
     );
-    return [
-      ...remoteLabs.map(({ sortOrder: _ignore, ...rest }) => rest),
-      ...defaultsFiltered,
-    ];
+
+    return [...Array.from(remoteById.values()), ...defaultsFiltered];
   }, [isAdmin, remoteLabs]);
 
   const createLab = useCallback(

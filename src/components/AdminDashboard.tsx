@@ -427,6 +427,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onCollapse }) =>
       <AnimatePresence>
         {(noticeMessage || formError || syncError) && (
           <motion.div
+            key="admin-dashboard-alerts"
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
@@ -839,9 +840,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onCollapse }) =>
                         </p>
 
                         <div className="flex flex-wrap items-center gap-1.5">
-                          {lab.tools.map((tool) => (
+                          {lab.tools.map((tool, idx) => (
                             <span
-                              key={tool}
+                              key={`${tool}-${idx}`}
                               className="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-800 text-[10px] text-cyan-300/90"
                             >
                               {tool}

@@ -179,7 +179,10 @@ export const LabsSection: React.FC = () => {
         {/* Admin Dashboard */}
         <AnimatePresence>
           {isAdmin && isDashboardOpen && (
-            <AdminDashboard onCollapse={() => setIsDashboardOpen(false)} />
+            <AdminDashboard
+              key="labs-admin-dashboard"
+              onCollapse={() => setIsDashboardOpen(false)}
+            />
           )}
         </AnimatePresence>
 
@@ -334,6 +337,7 @@ export const LabsSection: React.FC = () => {
           const meta = getStructuredMeta(inspectingLab);
           return (
             <div
+              key="lab-writeup-modal"
               className="fixed inset-0 z-[72] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
               onClick={() => setInspectingLab(null)}
             >
@@ -404,9 +408,9 @@ export const LabsSection: React.FC = () => {
                       Executed Commands
                     </h4>
                     <div className="space-y-2">
-                      {inspectingLab.commands.map((cmd) => (
+                      {inspectingLab.commands.map((cmd, idx) => (
                         <div
-                          key={cmd}
+                          key={`${cmd}-${idx}`}
                           className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg bg-[#080E19] border border-slate-800 font-mono text-xs text-[#A3E635]"
                         >
                           <code className="truncate">$ {cmd}</code>

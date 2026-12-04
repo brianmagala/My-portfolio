@@ -409,13 +409,46 @@
   background-size: 100% 4px;
 }
 
+/* Live Animated Cybersecurity Profile Portrait Studio */
+@keyframes portrait-orbit-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes portrait-icon-glow {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+    filter: brightness(0.92);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.08);
+    filter: brightness(1.25);
+  }
+}
+
+.portrait-orbit-spin {
+  animation-name: portrait-orbit-rotate;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.portrait-icon-pulse {
+  animation: portrait-icon-glow 3.2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cyber-section-highlight,
   .cert-lightning-bolt,
   .cert-holo-sweep,
   .profile-holo-shimmer,
   .matrix-node-pulse,
-  .matrix-node-pulse-delay {
+  .matrix-node-pulse-delay,
+  .portrait-orbit-spin,
+  .portrait-icon-pulse {
     animation: none !important;
     transform: none !important;
     filter: none !important;

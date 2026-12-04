@@ -33,6 +33,7 @@ import { LabItem, ProjectItem, SiteConfigSettings } from '../types';
 import { AdminLabModal } from './AdminLabModal';
 import { CertificateAdminStudio } from './CertificateAdminStudio';
 import { AppearanceStudioTab } from './AppearanceStudioTab';
+import { PortraitStudioTab } from './PortraitStudioTab';
 import { ElectricBorder } from './ElectricBorder';
 
 const PROJECT_CATEGORIES: ProjectItem['category'][] = [
@@ -334,6 +335,7 @@ export const AdminControlPanel: React.FC = () => {
 
   const tabs: { id: AdminPanelTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+    { id: 'portrait', label: 'Portrait Studio', icon: Camera },
     { id: 'labs', label: `Labs (${labs.length})`, icon: FlaskConical },
     { id: 'certificates', label: `Certificates (${certificates.length})`, icon: Award },
     { id: 'projects', label: `Projects (${allProjects.length})`, icon: FolderGit2 },
@@ -342,12 +344,14 @@ export const AdminControlPanel: React.FC = () => {
   ];
 
   return (
-    <AnimatePresence>
-      <div
-        id="admin-command-center"
-        className="fixed inset-0 z-[75] flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md overflow-y-auto"
-        onClick={closeAdminPanel}
-      >
+    <>
+      <AnimatePresence>
+        <div
+          key="admin-command-center-overlay"
+          id="admin-command-center"
+          className="fixed inset-0 z-[75] flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md overflow-y-auto"
+          onClick={closeAdminPanel}
+        >
         <motion.div
           initial={{ opacity: 0, scale: 0.96, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -499,22 +503,36 @@ export const AdminControlPanel: React.FC = () => {
                           </span>
                           <button
                             type="button"
-                            onClick={() => openUploadModal()}
+                            onClick={() => setAdminPanelTab('portrait')}
                             className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 text-[11px] hover:bg-cyan-500/30 cursor-pointer"
                           >
                             <Camera className="w-3 h-3" />
-                            <span>Change Photo</span>
+                            <span>Portrait Studio</span>
                           </button>
                         </div>
                         <img
                           src={avatarUrl}
                           alt="Admin Avatar"
-                          className="w-12 h-12 rounded-xl object-cover border border-cyan-500/40"
+                          className="w-12 h-12 rounded-full object-cover border border-cyan-500/40"
                         />
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      <button
+                        type="button"
+                        onClick={() => setAdminPanelTab('portrait')}
+                        className="p-4 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-[#00FF41]/60 text-left transition-all cursor-pointer group"
+                      >
+                        <div className="flex items-center justify-between mb-2">
+                          <Camera className="w-5 h-5 text-[#00FF41]" />
+                          <Sparkles className="w-4 h-4 text-slate-500 group-hover:text-[#00FF41]" />
+                        </div>
+                        <div className="text-sm font-bold text-white">Portrait Studio</div>
+                        <p className="text-xs font-sans text-slate-400 mt-1">
+                          Upload photo, isolate background, crop/zoom, and animate cyber rings & icons.
+                        </p>
+                      </button>
                       <button
                         type="button"
                         onClick={() => {
@@ -598,6 +616,11 @@ export const AdminControlPanel: React.FC = () => {
                       </button>
                     </div>
                   </div>
+                )}
+
+                {/* PORTRAIT STUDIO TAB */}
+                {adminPanelTab === 'portrait' && (
+                  <PortraitStudioTab onFeedback={setFeedback} />
                 )}
 
                 {/* APPEARANCE & FX STUDIO TAB */}
@@ -1369,8 +1392,9 @@ export const AdminControlPanel: React.FC = () => {
           </ElectricBorder>
         </motion.div>
       </div>
+      </AnimatePresence>
 
-      {/* Nested Lab Editor Modal */}
+      {/* Nested Lab Editor Modal (manages its own AnimatePresence) */}
       <AdminLabModal
         isOpen={isLabModalOpen}
         editingLab={editingLab}
@@ -1380,6 +1404,6 @@ export const AdminControlPanel: React.FC = () => {
         }}
         onSave={handleSaveLab}
       />
-    </AnimatePresence>
+    </>
   );
 };

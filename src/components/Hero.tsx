@@ -12,30 +12,16 @@ import { useProfilePicture } from '../context/ProfilePictureContext';
 import { useAuth } from '../context/AuthContext';
 import { useSiteConfig } from '../context/SiteConfigContext';
 import { MatrixCyberBackground } from './MatrixCyberBackground';
+import { CyberPortraitFrame } from './CyberPortraitFrame';
 
 interface HeroProps {
   onOpenResume: () => void;
 }
 
 export const Hero: React.FC<HeroProps> = ({ onOpenResume }) => {
-  const { avatarUrl, isFullFit, objectPosition, openUploadModal } = useProfilePicture();
-  const { isAdmin } = useAuth();
-  const { siteConfig, themeConfig } = useSiteConfig();
+  const { isAdmin, openAdminPanel } = useAuth();
+  const { siteConfig } = useSiteConfig();
   const shouldReduceMotion = useReducedMotion();
-
-  const isChamfer = themeConfig.profileFrameStyle === 'cyber-chamfer';
-  const frameRadiusClass =
-    themeConfig.profileFrameStyle === 'circle'
-      ? 'rounded-full'
-      : isChamfer
-      ? 'profile-chamfer'
-      : 'rounded-3xl';
-  const offsetRingRadiusClass =
-    themeConfig.profileFrameStyle === 'circle'
-      ? 'rounded-full'
-      : isChamfer
-      ? 'profile-chamfer'
-      : 'rounded-[26px]';
 
   return (
     <section
@@ -130,94 +116,26 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume }) => {
             </div>
           </motion.div>
 
-          {/* Right Column: Prominent Real Portrait with Holo Shimmer */}
+          {/* Right Column: Live Animated Cybersecurity Profile Portrait */}
           <motion.div
             initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.55, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-5 flex flex-col items-center justify-center order-1 lg:order-2"
+            className="lg:col-span-5 flex flex-col items-center justify-center order-1 lg:order-2 py-2 sm:py-3"
           >
-            <div className="relative flex items-center justify-center">
-              {/* Dynamic Glow Behind Portrait */}
-              {themeConfig.profileBorderGlow !== 'none' && (
-                <div
-                  aria-hidden="true"
-                  className={`absolute -inset-5 pointer-events-none ${frameRadiusClass} ${
-                    themeConfig.profileBorderGlow === 'intense'
-                      ? 'profile-glow-intense blur-3xl opacity-90'
-                      : 'profile-glow-subtle blur-2xl opacity-85'
-                  }`}
-                />
-              )}
-
-              {/* Subtle Architectural Offset Border Frame */}
-              {!isChamfer && (
-                <div
-                  aria-hidden="true"
-                  className={`absolute -inset-2 ${offsetRingRadiusClass} profile-offset-ring pointer-events-none`}
-                />
-              )}
-
-              {/* Main Portrait Container: 210–240px mobile, 320–350px desktop */}
-              <div
-                className={
-                  isChamfer
-                    ? 'profile-chamfer profile-chamfer-border shadow-[0_20px_50px_-15px_rgba(0,0,0,0.75)]'
-                    : ''
-                }
-              >
-                <div
-                  id="profile-picture-container"
-                  onClick={isAdmin ? openUploadModal : undefined}
-                  title={isAdmin ? 'Click to upload or adjust portrait framing' : 'Brian Semakula Magala'}
-                  className={`group relative w-[210px] h-[210px] sm:w-[240px] sm:h-[240px] lg:w-[320px] lg:h-[320px] xl:w-[350px] xl:h-[350px] ${frameRadiusClass} bg-[#111F33] ${
-                    isChamfer ? '' : 'profile-frame-border shadow-[0_20px_50px_-15px_rgba(0,0,0,0.75)]'
-                  } overflow-hidden ${isAdmin ? 'cursor-pointer' : ''}`}
-                >
-                  <img
-                    src={avatarUrl}
-                    alt="Brian Semakula Magala, Computer Science student and cybersecurity enthusiast"
-                    referrerPolicy="no-referrer"
-                    style={!isFullFit ? { objectPosition } : undefined}
-                    className={`w-full h-full ${
-                      isFullFit ? 'object-contain bg-[#0D1728]' : 'object-cover'
-                    } transition-transform duration-500 group-hover:scale-[1.03]`}
-                  />
-
-                  {/* Holographic Prismatic Film & Sweeping Shimmer */}
-                  {themeConfig.profileHoloShimmer && (
-                    <>
-                      <div
-                        aria-hidden="true"
-                        className="absolute inset-0 pointer-events-none profile-holo-prism z-10"
-                      />
-                      <div
-                        aria-hidden="true"
-                        className="absolute inset-0 pointer-events-none overflow-hidden z-10"
-                      >
-                        <div className="absolute inset-y-0 left-0 w-1/2 profile-holo-shimmer" />
-                      </div>
-                    </>
-                  )}
-
-                  {isAdmin && (
-                    <div className="absolute inset-0 z-20 bg-[#080E19]/75 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center text-[#A3E635] transition-opacity gap-2 font-mono text-xs">
-                      <Camera className="w-6 h-6" />
-                      <span>Edit Portrait & Framing</span>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
+            <CyberPortraitFrame
+              isAdminEditable={isAdmin}
+              onAdminClick={() => openAdminPanel('portrait')}
+            />
 
             {isAdmin && (
               <button
                 type="button"
-                onClick={openUploadModal}
-                className="mt-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#111F33] border border-slate-700 hover:border-[#A3E635]/60 text-xs font-mono text-[#A3E635] transition-colors cursor-pointer"
+                onClick={() => openAdminPanel('portrait')}
+                className="mt-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#111F33] border border-slate-700 hover:border-[#00FF41]/60 text-xs font-mono text-[#A3E635] transition-colors cursor-pointer"
               >
                 <Camera className="w-3.5 h-3.5" />
-                <span>Update Photo / Framing</span>
+                <span>Open Portrait Studio</span>
               </button>
             )}
           </motion.div>

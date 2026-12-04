@@ -1605,9 +1605,9 @@ export const TerminalWidget: React.FC = () => {
           {/* Quick-Command Suggestion Chips Bar */}
           <div className="px-4 py-2.5 bg-[#080E19] border-t border-slate-800 flex flex-wrap items-center gap-2 text-xs font-mono">
             <span className="text-[#94A3B8] text-[11px]">Quick commands:</span>
-            {quickCommands.map((qCmd) => (
+            {quickCommands.map((qCmd, idx) => (
               <button
-                key={qCmd}
+                key={`${qCmd}-${idx}`}
                 onClick={() => executeCommand(qCmd)}
                 className="px-2.5 py-1 rounded-md bg-[#111F33] border border-slate-700/80 text-[#94A3B8] hover:text-[#A3E635] hover:border-[#A3E635]/50 transition-colors text-[11px] whitespace-nowrap cursor-pointer"
               >

@@ -316,6 +316,63 @@
         "updatedAt"
       ]
     },
+    "SitePortraitSettings": {
+      "title": "SitePortraitSettings",
+      "description": "Publicly applied animated cybersecurity profile portrait studio configuration managed exclusively by the main admin at /siteConfig/portrait.",
+      "type": "object",
+      "properties": {
+        "portraitZoom": { "type": "integer", "description": "Zoom percentage (100-240)." },
+        "portraitOffsetX": { "type": "integer", "description": "Horizontal offset percentage (-50 to 50)." },
+        "portraitOffsetY": { "type": "integer", "description": "Vertical offset percentage (-50 to 50)." },
+        "subjectScale": { "type": "integer", "description": "Subject silhouette scale inside frame (75-135)." },
+        "edgeFeather": { "type": "integer", "description": "Cutout edge softening blur/feather in px (0-24)." },
+        "cutoutEnabled": { "type": "boolean" },
+        "rimLightIntensity": { "type": "integer", "description": "Silhouette rim light intensity (0-100)." },
+        "animationEnabled": { "type": "boolean" },
+        "ringSpeed": { "type": "integer", "description": "Concentric ring rotation speed (10-100)." },
+        "ringDirection": { "type": "string", "enum": ["clockwise", "counterclockwise"], "maxLength": 24 },
+        "glowIntensity": { "type": "integer", "description": "Neon glow intensity (0-100)." },
+        "particleSpeed": { "type": "integer", "description": "Orbiting and backdrop particle velocity (0-100)." },
+        "iconAnimationEnabled": { "type": "boolean" },
+        "bgAnimationIntensity": { "type": "integer", "description": "Cyber portrait canvas background intensity (0-100)." },
+        "primaryNeonColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "maxLength": 7 },
+        "secondaryAccentColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "maxLength": 7 },
+        "bgColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "maxLength": 7 },
+        "ringThickness": { "type": "integer", "description": "Stroke thickness scale (1-6)." },
+        "ringCount": { "type": "integer", "description": "Number of concentric orbital rings (2-5)." },
+        "portraitSize": { "type": "string", "enum": ["compact", "standard", "large"], "maxLength": 16 },
+        "portraitPosition": { "type": "string", "enum": ["left", "center", "right"], "maxLength": 16 },
+        "iconsVisible": { "type": "boolean" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "portraitZoom",
+        "portraitOffsetX",
+        "portraitOffsetY",
+        "subjectScale",
+        "edgeFeather",
+        "cutoutEnabled",
+        "rimLightIntensity",
+        "animationEnabled",
+        "ringSpeed",
+        "ringDirection",
+        "glowIntensity",
+        "particleSpeed",
+        "iconAnimationEnabled",
+        "bgAnimationIntensity",
+        "primaryNeonColor",
+        "secondaryAccentColor",
+        "bgColor",
+        "ringThickness",
+        "ringCount",
+        "portraitSize",
+        "portraitPosition",
+        "iconsVisible",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
     "ProjectMetadata": {
       "title": "ProjectMetadata",
       "description": "Portfolio project metadata managed exclusively by the main admin and publicly readable when not archived.",
@@ -710,7 +767,7 @@
   "firestore": {
     "/siteConfig/{configId}": {
       "schema": { "$ref": "#/entities/SiteProfile" },
-      "description": "Portfolio configuration documents: 'profile' (SiteProfile) and 'settings' (SiteSettings). Publicly readable, admin-only writes."
+      "description": "Portfolio configuration documents: 'profile' (SiteProfile), 'settings' (SiteSettings), 'theme' (SiteTheme), and 'portrait' (SitePortraitSettings). Publicly readable, admin-only writes."
     },
     "/projects/{projectId}": {
       "schema": { "$ref": "#/entities/ProjectMetadata" },

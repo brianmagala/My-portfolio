@@ -169,6 +169,55 @@ service cloud.firestore {
         && data.updatedAt == request.time;
     }
 
+    function isValidSitePortrait(data) {
+      return data.keys().hasAll([
+        'portraitZoom', 'portraitOffsetX', 'portraitOffsetY', 'subjectScale',
+        'edgeFeather', 'cutoutEnabled', 'rimLightIntensity',
+        'animationEnabled', 'ringSpeed', 'ringDirection', 'glowIntensity',
+        'particleSpeed', 'iconAnimationEnabled', 'bgAnimationIntensity',
+        'primaryNeonColor', 'secondaryAccentColor', 'bgColor',
+        'ringThickness', 'ringCount', 'portraitSize', 'portraitPosition', 'iconsVisible',
+        'updatedBy', 'updatedAt'
+      ])
+        && data.keys().hasOnly([
+          'portraitZoom', 'portraitOffsetX', 'portraitOffsetY', 'subjectScale',
+          'edgeFeather', 'cutoutEnabled', 'rimLightIntensity',
+          'animationEnabled', 'ringSpeed', 'ringDirection', 'glowIntensity',
+          'particleSpeed', 'iconAnimationEnabled', 'bgAnimationIntensity',
+          'primaryNeonColor', 'secondaryAccentColor', 'bgColor',
+          'ringThickness', 'ringCount', 'portraitSize', 'portraitPosition', 'iconsVisible',
+          'updatedBy', 'updatedAt'
+        ])
+        && isPercent(data.portraitZoom, 100, 240)
+        && isPercent(data.portraitOffsetX, -50, 50)
+        && isPercent(data.portraitOffsetY, -50, 50)
+        && isPercent(data.subjectScale, 75, 135)
+        && isPercent(data.edgeFeather, 0, 24)
+        && data.cutoutEnabled is bool
+        && isPercent(data.rimLightIntensity, 0, 100)
+        && data.animationEnabled is bool
+        && isPercent(data.ringSpeed, 10, 100)
+        && data.ringDirection is string && data.ringDirection.size() <= 24
+        && data.ringDirection in ['clockwise', 'counterclockwise']
+        && isPercent(data.glowIntensity, 0, 100)
+        && isPercent(data.particleSpeed, 0, 100)
+        && data.iconAnimationEnabled is bool
+        && isPercent(data.bgAnimationIntensity, 0, 100)
+        && isHexColor(data.primaryNeonColor)
+        && isHexColor(data.secondaryAccentColor)
+        && isHexColor(data.bgColor)
+        && isPercent(data.ringThickness, 1, 6)
+        && isPercent(data.ringCount, 2, 5)
+        && data.portraitSize is string && data.portraitSize.size() <= 16
+        && data.portraitSize in ['compact', 'standard', 'large']
+        && data.portraitPosition is string && data.portraitPosition.size() <= 16
+        && data.portraitPosition in ['left', 'center', 'right']
+        && data.iconsVisible is bool
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
+        && data.updatedBy == request.auth.uid
+        && data.updatedAt == request.time;
+    }
+
     function isValidProject(data) {
       return data.keys().hasAll([
         'title', 'category', 'techStack', 'description', 'architectureDetails',
@@ -299,14 +348,15 @@ service cloud.firestore {
         && data.lastSeen == request.time;
     }
 
-    // Portfolio public configuration: visitors read specific doc IDs ('profile', 'settings', 'theme'), only main admin writes
+    // Portfolio public configuration: visitors read specific doc IDs ('profile', 'settings', 'theme', 'portrait'), only main admin writes
     match /siteConfig/{configId} {
-      allow get: if isValidId(configId) && (configId == 'profile' || configId == 'settings' || configId == 'theme');
+      allow get: if isValidId(configId) && (configId == 'profile' || configId == 'settings' || configId == 'theme' || configId == 'portrait');
       allow list: if false;
       allow create: if isAdmin() && isValidId(configId) && (
         (configId == 'profile' && isValidSiteProfile(incoming())) ||
         (configId == 'settings' && isValidSiteSettings(incoming())) ||
-        (configId == 'theme' && isValidSiteTheme(incoming()))
+        (configId == 'theme' && isValidSiteTheme(incoming())) ||
+        (configId == 'portrait' && isValidSitePortrait(incoming()))
       );
       allow update: if isAdmin() && isValidId(configId) && (
         (configId == 'profile' && isValidSiteProfile(incoming()) &&
@@ -332,9 +382,19 @@ service cloud.firestore {
             'heroCircuitOpacity', 'heroAnimationIntensity',
             'heroMatrixEnabled', 'heroCircuitEnabled', 'heroNodesEnabled',
             'updatedBy', 'updatedAt'
+          ])) ||
+        (configId == 'portrait' && isValidSitePortrait(incoming()) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'portraitZoom', 'portraitOffsetX', 'portraitOffsetY', 'subjectScale',
+            'edgeFeather', 'cutoutEnabled', 'rimLightIntensity',
+            'animationEnabled', 'ringSpeed', 'ringDirection', 'glowIntensity',
+            'particleSpeed', 'iconAnimationEnabled', 'bgAnimationIntensity',
+            'primaryNeonColor', 'secondaryAccentColor', 'bgColor',
+            'ringThickness', 'ringCount', 'portraitSize', 'portraitPosition', 'iconsVisible',
+            'updatedBy', 'updatedAt'
           ]))
       );
-      allow delete: if isAdmin() && isValidId(configId) && (configId == 'profile' || configId == 'settings' || configId == 'theme');
+      allow delete: if isAdmin() && isValidId(configId) && (configId == 'profile' || configId == 'settings' || configId == 'theme' || configId == 'portrait');
     }
 
     // Project Metadata: non-archived projects publicly readable, only main admin can write or read archived

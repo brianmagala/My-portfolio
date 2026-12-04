@@ -225,11 +225,19 @@ export const ElectricBorder: React.FC<ElectricBorderProps> = ({
       const top = borderOffset;
       const borderWidth = width - 2 * borderOffset;
       const borderHeight = height - 2 * borderOffset;
+      if (borderWidth <= 0 || borderHeight <= 0) {
+        animationRef.current = requestAnimationFrame(drawElectricBorder);
+        return;
+      }
       const maxRadius = Math.min(borderWidth, borderHeight) / 2;
       const radius = Math.min(borderRadius, maxRadius);
 
       const approximatePerimeter = 2 * (borderWidth + borderHeight) + 2 * Math.PI * radius;
       const sampleCount = Math.floor(approximatePerimeter / 2);
+      if (sampleCount <= 0) {
+        animationRef.current = requestAnimationFrame(drawElectricBorder);
+        return;
+      }
 
       ctx.beginPath();
 

@@ -71,7 +71,7 @@ export const ProjectDemoModal: React.FC<ProjectDemoModalProps> = ({ project, onC
       const randomPort = Math.floor(Math.random() * 40000) + 1024;
 
       const newPacket = {
-        id: Date.now(),
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
         proto: randomProto,
         src: `192.168.1.${Math.floor(Math.random() * 200)}:${randomPort}`,
         dst: `172.217.${Math.floor(Math.random() * 20)}.${Math.floor(Math.random() * 200)}:443`,
@@ -111,7 +111,7 @@ export const ProjectDemoModal: React.FC<ProjectDemoModalProps> = ({ project, onC
     ];
     const picked = attacks[Math.floor(Math.random() * attacks.length)];
     const newAlert = {
-      id: Date.now(),
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       time: new Date().toLocaleTimeString(),
       level: picked.level,
       src: picked.src,
@@ -165,8 +165,8 @@ export const ProjectDemoModal: React.FC<ProjectDemoModalProps> = ({ project, onC
               {project.architectureDetails}
             </p>
             <div className="mt-3 flex flex-wrap gap-1.5">
-              {project.techStack.map((tech) => (
-                <span key={tech} className="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-[11px] text-cyan-300 font-mono">
+              {project.techStack.map((tech, idx) => (
+                <span key={`${tech}-${idx}`} className="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-[11px] text-cyan-300 font-mono">
                   {tech}
                 </span>
               ))}

@@ -52,12 +52,12 @@ export const CertificatesSection: React.FC = () => {
     }
 
     const extraIssuers: string[] = [];
-    const seenExtra = new Set<string>();
+    const seenExtra = new Set<string>(['all']);
     for (const cert of certificates) {
       const trimmed = cert.issuer.trim();
       if (!trimmed) continue;
       const key = normalizeIssuerKey(trimmed);
-      if (!coreMap.has(key) && !seenExtra.has(key)) {
+      if (key && !coreMap.has(key) && !seenExtra.has(key)) {
         seenExtra.add(key);
         extraIssuers.push(trimmed);
       }
@@ -183,7 +183,7 @@ export const CertificatesSection: React.FC = () => {
             aria-label="Filter certificates by issuer"
             className="flex flex-wrap items-center gap-2"
           >
-            {issuerFilters.map(({ label, count }) => {
+            {issuerFilters.map(({ label, count }, idx) => {
               const isSelected =
                 label === 'All'
                   ? selectedIssuer === 'All'
@@ -191,7 +191,7 @@ export const CertificatesSection: React.FC = () => {
 
               return (
                 <button
-                  key={label}
+                  key={`${normalizeIssuerKey(label) || 'issuer'}-${idx}`}
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => handleToggleIssuer(label)}
@@ -260,6 +260,7 @@ export const CertificatesSection: React.FC = () => {
         <AnimatePresence>
           {isAdmin && isStudioOpen && (
             <motion.div
+              key="cert-admin-studio"
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
@@ -350,6 +351,7 @@ export const CertificatesSection: React.FC = () => {
       <AnimatePresence>
         {inspectingCert && (
           <div
+            key="cert-inspect-modal"
             className="fixed inset-0 z-[74] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md overflow-y-auto"
             onClick={() => setInspectingCert(null)}
           >

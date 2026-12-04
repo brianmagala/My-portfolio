@@ -286,7 +286,7 @@ export const ProfileUploadSection: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex flex-col items-center justify-center bg-[#080E19] p-6 rounded-xl border border-slate-800 lg:col-span-5">
+              <div className="flex flex-col items-center justify-center bg-[#080E19] p-6 rounded-xl border border-slate-800 lg:col-span-5">
               <span className="text-xs font-mono uppercase tracking-wider text-[#22D3EE] mb-4">
                 Live Portrait Preview
               </span>
@@ -321,14 +321,24 @@ export const ProfileUploadSection: React.FC = () => {
               <p className="text-[11px] font-mono text-[#94A3B8] mt-0.5">
                 {selectedFileUrl ? 'Staged upload (unsaved)' : 'Active portfolio portrait'}
               </p>
-              <button
-                type="button"
-                onClick={() => openAdminPanel('appearance')}
-                className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#111F33] border border-[#22D3EE]/40 text-[11px] font-mono text-[#22D3EE] hover:border-[#22D3EE] transition-colors cursor-pointer"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Customize Holo Shimmer & Borders</span>
-              </button>
+              <div className="mt-3 flex flex-wrap justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => openAdminPanel('portrait')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#111F33] border border-[#00FF41]/40 text-[11px] font-mono text-[#A3E635] hover:border-[#00FF41] transition-colors cursor-pointer"
+                >
+                  <Camera className="w-3.5 h-3.5" />
+                  <span>Open Portrait Studio</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openAdminPanel('appearance')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#111F33] border border-[#22D3EE]/40 text-[11px] font-mono text-[#22D3EE] hover:border-[#22D3EE] transition-colors cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Holo Shimmer & Borders</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>

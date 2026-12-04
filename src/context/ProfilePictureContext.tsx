@@ -35,25 +35,33 @@ async function compressDataUrlIfNeeded(dataUrl: string): Promise<string> {
   return new Promise((resolve) => {
     const img = new Image();
     img.onload = () => {
-      const maxDim = 900;
-      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.round(img.width * scale));
-      canvas.height = Math.max(1, Math.round(img.height * scale));
-      const ctx = canvas.getContext('2d');
-      if (!ctx) {
-        resolve(dataUrl.slice(0, MAX_AVATAR_LENGTH));
-        return;
-      }
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      let maxDim = 820;
+      let result = dataUrl;
 
-      let quality = 0.86;
-      let compressed = canvas.toDataURL('image/webp', quality);
-      while (compressed.length > MAX_AVATAR_LENGTH && quality > 0.4) {
-        quality -= 0.12;
-        compressed = canvas.toDataURL('image/jpeg', quality);
+      for (let pass = 0; pass < 4; pass++) {
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(dataUrl.slice(0, MAX_AVATAR_LENGTH));
+          return;
+        }
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        let quality = 0.88;
+        result = canvas.toDataURL('image/webp', quality);
+        while (result.length > MAX_AVATAR_LENGTH && quality > 0.42) {
+          quality -= 0.12;
+          result = canvas.toDataURL('image/webp', quality);
+        }
+        if (result.length <= MAX_AVATAR_LENGTH) break;
+        maxDim = Math.round(maxDim * 0.78);
       }
-      resolve(compressed);
+
+      resolve(result);
     };
     img.onerror = () => resolve(dataUrl);
     img.src = dataUrl;

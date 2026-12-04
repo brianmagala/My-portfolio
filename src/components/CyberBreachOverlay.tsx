@@ -332,6 +332,7 @@ export const CyberBreachOverlay: React.FC = () => {
       <AnimatePresence>
         {showKeybindHud && (
           <div
+            key="keybind-hud-modal"
             className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
             onClick={() => setShowKeybindHud(false)}
           >

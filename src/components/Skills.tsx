@@ -220,6 +220,7 @@ export const Skills: React.FC = () => {
         <AnimatePresence>
           {activeSkillModal && (
             <div
+              key="skill-spec-modal"
               className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
               onClick={() => setActiveSkillModal(null)}
             >

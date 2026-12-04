@@ -81,6 +81,42 @@ export interface SiteThemeSettings {
   heroNodesEnabled: boolean;
 }
 
+export type PortraitPresetId =
+  | 'matrix-green'
+  | 'htb-green'
+  | 'cyber-cyan'
+  | 'neon-blue'
+  | 'dark-obsidian';
+
+export type PortraitDirection = 'clockwise' | 'counterclockwise';
+export type PortraitSizeMode = 'compact' | 'standard' | 'large';
+export type PortraitAlignMode = 'left' | 'center' | 'right';
+
+export interface PortraitStudioSettings {
+  portraitZoom: number;
+  portraitOffsetX: number;
+  portraitOffsetY: number;
+  subjectScale: number;
+  edgeFeather: number;
+  cutoutEnabled: boolean;
+  rimLightIntensity: number;
+  animationEnabled: boolean;
+  ringSpeed: number;
+  ringDirection: PortraitDirection;
+  glowIntensity: number;
+  particleSpeed: number;
+  iconAnimationEnabled: boolean;
+  bgAnimationIntensity: number;
+  primaryNeonColor: string;
+  secondaryAccentColor: string;
+  bgColor: string;
+  ringThickness: number;
+  ringCount: number;
+  portraitSize: PortraitSizeMode;
+  portraitPosition: PortraitAlignMode;
+  iconsVisible: boolean;
+}
+
 export type SkillExperienceLevel = 'Learning' | 'Developing' | 'Practicing' | 'Demonstrated';
 
 export type SkillCategoryKey =
