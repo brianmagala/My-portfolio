@@ -20,6 +20,7 @@ import {
   BorderTransitionStyle,
   PortraitAlignMode,
   PortraitDirection,
+  PortraitFrameShape,
   PortraitSizeMode,
   PortraitStudioSettings,
   ProfileBorderGlow,
@@ -79,28 +80,29 @@ export const DEFAULT_SITE_THEME: SiteThemeSettings = {
 };
 
 export const DEFAULT_PORTRAIT_STUDIO: PortraitStudioSettings = {
-  portraitZoom: 108,
+  frameShape: 'card',
+  portraitZoom: 100,
   portraitOffsetX: 0,
-  portraitOffsetY: -8,
-  subjectScale: 102,
+  portraitOffsetY: 0,
+  subjectScale: 100,
   edgeFeather: 4,
   cutoutEnabled: false,
-  rimLightIntensity: 72,
+  rimLightIntensity: 24,
   animationEnabled: true,
-  ringSpeed: 54,
+  ringSpeed: 36,
   ringDirection: 'clockwise',
-  glowIntensity: 74,
-  particleSpeed: 52,
-  iconAnimationEnabled: true,
-  bgAnimationIntensity: 68,
-  primaryNeonColor: '#00FF41',
-  secondaryAccentColor: '#00E5FF',
-  bgColor: '#020604',
+  glowIntensity: 52,
+  particleSpeed: 28,
+  iconAnimationEnabled: false,
+  bgAnimationIntensity: 0,
+  primaryNeonColor: '#22D3EE',
+  secondaryAccentColor: '#A3E635',
+  bgColor: '#080E19',
   ringThickness: 2,
-  ringCount: 4,
+  ringCount: 1,
   portraitSize: 'standard',
   portraitPosition: 'center',
-  iconsVisible: true,
+  iconsVisible: false,
 };
 
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
@@ -254,6 +256,11 @@ export function sanitizePortraitStudio(
   input: Partial<PortraitStudioSettings>
 ): PortraitStudioSettings {
   return {
+    frameShape: sanitizeEnum<PortraitFrameShape>(
+      input.frameShape,
+      ['card', 'arch', 'circle'],
+      DEFAULT_PORTRAIT_STUDIO.frameShape
+    ),
     portraitZoom: sanitizeIntRange(
       input.portraitZoom,
       100,
@@ -351,7 +358,7 @@ export function sanitizePortraitStudio(
     ),
     ringCount: sanitizeIntRange(
       input.ringCount,
-      2,
+      1,
       5,
       DEFAULT_PORTRAIT_STUDIO.ringCount
     ),

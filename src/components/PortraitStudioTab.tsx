@@ -3,6 +3,8 @@ import {
   AlertTriangle,
   Brush,
   Check,
+  ChevronDown,
+  ChevronUp,
   Eraser,
   Eye,
   Monitor,
@@ -18,6 +20,7 @@ import {
 } from 'lucide-react';
 import {
   PortraitAlignMode,
+  PortraitFrameShape,
   PortraitPresetId,
   PortraitSizeMode,
   PortraitStudioSettings,
@@ -54,13 +57,22 @@ interface PortraitPreset {
 
 const PORTRAIT_PRESETS: PortraitPreset[] = [
   {
+    id: 'cyber-cyan',
+    name: 'Cyber Cyan & Lime',
+    primaryNeonColor: '#22D3EE',
+    secondaryAccentColor: '#A3E635',
+    bgColor: '#080E19',
+    glowIntensity: 52,
+    rimLightIntensity: 24,
+  },
+  {
     id: 'matrix-green',
     name: 'Matrix Green',
     primaryNeonColor: '#00FF41',
     secondaryAccentColor: '#00E5FF',
     bgColor: '#020604',
-    glowIntensity: 76,
-    rimLightIntensity: 74,
+    glowIntensity: 64,
+    rimLightIntensity: 48,
   },
   {
     id: 'htb-green',
@@ -68,17 +80,8 @@ const PORTRAIT_PRESETS: PortraitPreset[] = [
     primaryNeonColor: '#9FEF00',
     secondaryAccentColor: '#00FF9C',
     bgColor: '#070D0A',
-    glowIntensity: 78,
-    rimLightIntensity: 75,
-  },
-  {
-    id: 'cyber-cyan',
-    name: 'Cyber Cyan',
-    primaryNeonColor: '#22D3EE',
-    secondaryAccentColor: '#A3E635',
-    bgColor: '#040B16',
-    glowIntensity: 74,
-    rimLightIntensity: 70,
+    glowIntensity: 66,
+    rimLightIntensity: 46,
   },
   {
     id: 'neon-blue',
@@ -86,8 +89,8 @@ const PORTRAIT_PRESETS: PortraitPreset[] = [
     primaryNeonColor: '#3B82F6',
     secondaryAccentColor: '#22D3EE',
     bgColor: '#050A18',
-    glowIntensity: 78,
-    rimLightIntensity: 72,
+    glowIntensity: 64,
+    rimLightIntensity: 42,
   },
   {
     id: 'dark-obsidian',
@@ -95,8 +98,32 @@ const PORTRAIT_PRESETS: PortraitPreset[] = [
     primaryNeonColor: '#A3E635',
     secondaryAccentColor: '#8B5CF6',
     bgColor: '#05070C',
-    glowIntensity: 58,
-    rimLightIntensity: 56,
+    glowIntensity: 48,
+    rimLightIntensity: 32,
+  },
+];
+
+const SHAPE_OPTIONS: Array<{
+  id: PortraitFrameShape;
+  label: string;
+  badge?: string;
+  description: string;
+}> = [
+  {
+    id: 'card',
+    label: 'Card',
+    badge: 'Default',
+    description: '4:5 portrait card with corner brackets & nameplate',
+  },
+  {
+    id: 'arch',
+    label: 'Arch',
+    description: 'Soft arched crown with crisp university pill strip',
+  },
+  {
+    id: 'circle',
+    label: 'Circle',
+    description: 'Minimalist circular emblem with thin accent ring',
   },
 ];
 
@@ -126,7 +153,7 @@ const ColorInput: React.FC<{
         <input
           type="color"
           aria-label={label}
-          value={HEX_COLOR_RE.test(value) ? value : '#00FF41'}
+          value={HEX_COLOR_RE.test(value) ? value : '#22D3EE'}
           onChange={(e) => {
             const next = e.target.value.toUpperCase();
             setText(next);
@@ -183,33 +210,49 @@ export const PortraitStudioTab: React.FC<PortraitStudioTabProps> = ({
     hasRemotePortrait,
     lastPortraitSyncedAt,
     updatePortraitConfig,
+    updateThemeConfig,
     resetPortraitConfig,
   } = useSiteConfig();
   const { avatarUrl, uploadAvatar, resetAvatar } = useProfilePicture();
 
   const [draft, setDraft] = useState<PortraitStudioSettings>(portraitConfig);
+  const [draftHoloShimmer, setDraftHoloShimmer] = useState<boolean>(
+    themeConfig.profileHoloShimmer
+  );
   const [previewViewport, setPreviewViewport] = useState<'desktop' | 'mobile'>('desktop');
+  const [showAdvanced, setShowAdvanced] = useState(false);
+
+  // Staged photo / optional cutout state
   const [stagedSourceUrl, setStagedSourceUrl] = useState<string | null>(null);
   const [stagedCutoutUrl, setStagedCutoutUrl] = useState<string | null>(null);
   const [maskCanvas, setMaskCanvas] = useState<HTMLCanvasElement | null>(null);
   const [sensitivity, setSensitivity] = useState<number>(48);
-  const [segInfo, setSegInfo] = useState<Omit<SegmentationResult, 'cutoutDataUrl' | 'maskCanvas'> | null>(null);
+  const [segInfo, setSegInfo] = useState<Omit<
+    SegmentationResult,
+    'cutoutDataUrl' | 'maskCanvas'
+  > | null>(null);
   const [isSegmenting, setIsSegmenting] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  // Brush refinement modal/panel state
+  // Brush refinement state (Advanced)
   const [showBrushEditor, setShowBrushEditor] = useState(false);
   const [brushMode, setBrushMode] = useState<'erase' | 'restore'>('erase');
   const [brushSize, setBrushSize] = useState<number>(22);
   const brushCanvasRef = useRef<HTMLCanvasElement>(null);
   const isPaintingRef = useRef(false);
 
-  // Drag-to-reposition state on interactive crop pad
+  // Drag-to-reposition crop pad
   const [isDraggingPan, setIsDraggingPan] = useState(false);
-  const dragStartRef = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
+  const dragStartRef = useRef<{
+    x: number;
+    y: number;
+    ox: number;
+    oy: number;
+  } | null>(null);
 
-  // Optional external AI background-removal service URL (no hardcoded secrets)
-  const envEndpoint = (import.meta.env.VITE_BG_REMOVAL_ENDPOINT as string | undefined) || '';
+  // Optional external segmentation service URL
+  const envEndpoint =
+    (import.meta.env.VITE_BG_REMOVAL_ENDPOINT as string | undefined) || '';
   const [customEndpoint, setCustomEndpoint] = useState<string>(() => {
     try {
       return localStorage.getItem(ENDPOINT_STORAGE_KEY) || envEndpoint;
@@ -224,6 +267,10 @@ export const PortraitStudioTab: React.FC<PortraitStudioTabProps> = ({
   useEffect(() => {
     setDraft(portraitConfig);
   }, [portraitConfig]);
+
+  useEffect(() => {
+    setDraftHoloShimmer(themeConfig.profileHoloShimmer);
+  }, [themeConfig.profileHoloShimmer]);
 
   const activeSourceForCutout = stagedSourceUrl || avatarUrl;
   const activePreviewAvatar =
@@ -267,13 +314,14 @@ export const PortraitStudioTab: React.FC<PortraitStudioTabProps> = ({
       setDraft((d) => ({
         ...d,
         cutoutEnabled: false,
-        portraitZoom: 108,
+        portraitZoom: 100,
         portraitOffsetX: 0,
-        portraitOffsetY: -6,
+        portraitOffsetY: 0,
       }));
       onFeedback({
         type: 'success',
-        message: 'Photo loaded into live preview. Crop, isolate background, or save when ready.',
+        message:
+          'Photo loaded into live preview. Adjust framing or click Save Changes to publish.',
       });
     };
     reader.readAsDataURL(file);
@@ -318,7 +366,7 @@ export const PortraitStudioTab: React.FC<PortraitStudioTabProps> = ({
         removedRatio: 0,
         confidence: 'low',
         method: 'auto-edge-flood',
-        message: `${msg} Falling back cleanly without altering your face — try Automatic Edge Cutout or Studio Vignette.`,
+        message: `${msg} Falling back cleanly without altering your face.`,
       });
       onFeedback({ type: 'error', message: msg });
     } finally {
@@ -326,21 +374,21 @@ export const PortraitStudioTab: React.FC<PortraitStudioTabProps> = ({
     }
   };
 
-  // Re-composite cutout when edge feather slider changes
   useEffect(() => {
     if (!maskCanvas || !draft.cutoutEnabled) return;
     let cancelled = false;
-    void compositeCutoutPreview(activeSourceForCutout, maskCanvas, draft.edgeFeather).then(
-      (url) => {
-        if (!cancelled) setStagedCutoutUrl(url);
-      }
-    );
+    void compositeCutoutPreview(
+      activeSourceForCutout,
+      maskCanvas,
+      draft.edgeFeather
+    ).then((url) => {
+      if (!cancelled) setStagedCutoutUrl(url);
+    });
     return () => {
       cancelled = true;
     };
   }, [activeSourceForCutout, draft.cutoutEnabled, draft.edgeFeather, maskCanvas]);
 
-  // Draw brush editor canvas whenever opened or mask updates
   const redrawBrushCanvas = async () => {
     const canvas = brushCanvasRef.current;
     if (!canvas) return;
@@ -348,12 +396,13 @@ export const PortraitStudioTab: React.FC<PortraitStudioTabProps> = ({
     if (!ctx) return;
 
     const previewSrc =
-      draft.cutoutEnabled && stagedCutoutUrl ? stagedCutoutUrl : activeSourceForCutout;
+      draft.cutoutEnabled && stagedCutoutUrl
+        ? stagedCutoutUrl
+        : activeSourceForCutout;
     const img = await loadImageElement(previewSrc);
     canvas.width = 280;
     canvas.height = 280;
 
-    // Checkerboard transparency grid
     for (let y = 0; y < 280; y += 14) {
       for (let x = 0; x < 280; x += 14) {
         ctx.fillStyle = ((x + y) / 14) % 2 === 0 ? '#0F172A' : '#1E293B';
@@ -375,7 +424,6 @@ export const PortraitStudioTab: React.FC<PortraitStudioTabProps> = ({
 
     let targetMask = maskCanvas;
     if (!targetMask) {
-      // Initialize full-opaque mask matching 320x320 if user jumps straight into brush
       targetMask = document.createElement('canvas');
       targetMask.width = 320;
       targetMask.height = 320;
@@ -432,7 +480,6 @@ export const PortraitStudioTab: React.FC<PortraitStudioTabProps> = ({
   const handleSaveChanges = async () => {
     setIsSaving(true);
     try {
-      // If a new photo OR background cutout was staged, bake & save transparent WebP to siteConfig/profile
       if (stagedSourceUrl || (draft.cutoutEnabled && stagedCutoutUrl)) {
         const bakedUrl = await exportFramedPortraitDataUrl({
           sourceSrc: activeSourceForCutout,
@@ -451,14 +498,23 @@ export const PortraitStudioTab: React.FC<PortraitStudioTabProps> = ({
       }
 
       await updatePortraitConfig(draft);
+
+      if (draftHoloShimmer !== themeConfig.profileHoloShimmer) {
+        await updateThemeConfig({
+          ...themeConfig,
+          profileHoloShimmer: draftHoloShimmer,
+        });
+      }
+
       onFeedback({
         type: 'success',
-        message: 'Live Animated Portrait Studio settings saved and published to visitors.',
+        message: 'Portrait Studio settings saved and published.',
       });
     } catch (err) {
       onFeedback({
         type: 'error',
-        message: err instanceof Error ? err.message : 'Failed to save portrait studio.',
+        message:
+          err instanceof Error ? err.message : 'Failed to save portrait studio.',
       });
     } finally {
       setIsSaving(false);
@@ -472,12 +528,13 @@ export const PortraitStudioTab: React.FC<PortraitStudioTabProps> = ({
       await resetPortraitConfig();
       onFeedback({
         type: 'success',
-        message: 'Portrait Studio settings restored to defaults.',
+        message: 'Portrait Studio restored to calm 4:5 Card defaults.',
       });
     } catch (err) {
       onFeedback({
         type: 'error',
-        message: err instanceof Error ? err.message : 'Failed to reset portrait studio.',
+        message:
+          err instanceof Error ? err.message : 'Failed to reset portrait studio.',
       });
     } finally {
       setIsSaving(false);
@@ -513,22 +570,29 @@ export const PortraitStudioTab: React.FC<PortraitStudioTabProps> = ({
     }
   };
 
+  const previewPadShapeClass =
+    draft.frameShape === 'circle'
+      ? 'w-36 h-36 rounded-full'
+      : draft.frameShape === 'arch'
+      ? 'w-32 aspect-[4/5] rounded-t-full rounded-b-lg'
+      : 'w-32 aspect-[4/5] rounded-xl';
+
   return (
     <div className="space-y-6">
       {/* Studio Header & Primary Actions */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-slate-900/90 border border-emerald-500/35">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-slate-900/90 border border-cyan-500/30">
         <div>
           <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-[#00FF41]" />
+            <Sparkles className="w-4 h-4 text-[#22D3EE]" />
             <h3 className="text-sm font-bold text-white">
-              LIVE ANIMATED CYBERSECURITY PORTRAIT STUDIO
+              PORTRAIT STUDIO &amp; FRAME CUSTOMIZER
             </h3>
           </div>
           <p className="text-[11px] font-sans text-slate-400 mt-0.5">
             {hasRemotePortrait
               ? `Firestore Live (${lastPortraitSyncedAt || 'synced'})`
-              : 'Using built-in Matrix Green defaults'}{' '}
-            · Adjust photo cutout, rings, lighting & cyber backdrop with real-time preview before saving.
+              : 'Using built-in 4:5 Portrait Card defaults'}{' '}
+            · Choose Card, Arch, or Circle framing, adjust crop, border glow &amp; motion.
           </p>
         </div>
 
@@ -555,16 +619,13 @@ export const PortraitStudioTab: React.FC<PortraitStudioTabProps> = ({
         </div>
       </div>
 
-      {/* LIVE PREVIEW STAGE (Desktop & Mobile) */}
+      {/* LIVE PREVIEW STAGE */}
       <div className="p-4 sm:p-5 rounded-xl bg-slate-900/85 border border-slate-800 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Eye className="w-4 h-4 text-cyan-400" />
             <span className="text-xs font-bold uppercase tracking-wider text-white">
-              Live Portrait Preview
-            </span>
-            <span className="text-[11px] font-sans text-slate-400">
-              (Unpublished changes update immediately)
+              Live Hero Portrait Preview
             </span>
           </div>
 
@@ -579,7 +640,7 @@ export const PortraitStudioTab: React.FC<PortraitStudioTabProps> = ({
               }`}
             >
               <Monitor className="w-3.5 h-3.5" />
-              <span>Desktop Preview</span>
+              <span>Desktop</span>
             </button>
             <button
               type="button"
@@ -591,7 +652,7 @@ export const PortraitStudioTab: React.FC<PortraitStudioTabProps> = ({
               }`}
             >
               <Smartphone className="w-3.5 h-3.5" />
-              <span>Mobile Preview</span>
+              <span>Mobile</span>
             </button>
           </div>
         </div>
@@ -600,8 +661,8 @@ export const PortraitStudioTab: React.FC<PortraitStudioTabProps> = ({
           <div
             className={`relative overflow-hidden rounded-xl border border-slate-700/80 transition-all duration-300 ${
               previewViewport === 'mobile'
-                ? 'w-[310px] min-h-[390px] px-4 py-6'
-                : 'w-full min-h-[290px] px-6 py-7'
+                ? 'w-[310px] min-h-[410px] px-4 py-6'
+                : 'w-full min-h-[300px] px-6 py-7'
             }`}
           >
             <MatrixCyberBackground
@@ -631,21 +692,28 @@ export const PortraitStudioTab: React.FC<PortraitStudioTabProps> = ({
                 </div>
                 <div
                   className="text-xs font-bold"
-                  style={{ color: draft.primaryNeonColor }}
+                  style={{ color: draft.secondaryAccentColor }}
                 >
                   Learning. Building. Securing. Growing.
                 </div>
                 <p className="text-[11px] font-sans text-slate-300 leading-relaxed">
-                  Computer Science student passionate about cybersecurity, ethical hacking & networking.
+                  Computer Science student passionate about cybersecurity, ethical hacking &amp; networking.
                 </p>
               </div>
 
-              <div className={previewViewport === 'mobile' ? 'order-1' : 'shrink-0'}>
+              <div
+                className={
+                  previewViewport === 'mobile' ? 'order-1' : 'shrink-0'
+                }
+              >
                 <CyberPortraitFrame
                   portraitOverride={draft}
-                  themeOverride={themeConfig}
+                  themeOverride={{
+                    ...themeConfig,
+                    profileHoloShimmer: draftHoloShimmer,
+                  }}
                   avatarOverride={activePreviewAvatar}
-                  compactSizePx={previewViewport === 'mobile' ? 195 : 230}
+                  compactSizePx={previewViewport === 'mobile' ? 185 : 220}
                 />
               </div>
             </div>
@@ -653,467 +721,236 @@ export const PortraitStudioTab: React.FC<PortraitStudioTabProps> = ({
         </div>
       </div>
 
-      {/* SECTION 1: PHOTO UPLOAD, BACKGROUND ISOLATION & CROP/REPOSITION */}
-      <div className="p-4 sm:p-5 rounded-xl bg-slate-900/75 border border-slate-800 space-y-5">
+      {/* SECTION 1: SHAPE SWITCHER (Card / Arch / Circle) */}
+      <div className="p-4 sm:p-5 rounded-xl bg-slate-900/75 border border-slate-800 space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Scissors className="w-4 h-4 text-[#A3E635]" />
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white">
-              1. Photo Upload, Subject Cutout & Framing
-            </h4>
-          </div>
+          <h4 className="text-xs font-bold uppercase tracking-wider text-white">
+            1. Frame Shape
+          </h4>
           <span className="text-[11px] font-sans text-slate-400">
-            Preserves your authentic facial features without AI face alteration
+            Applies to the Hero portrait as well as Navbar &amp; About thumbnails
           </span>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* Upload / Cutout Actions */}
-          <div className="lg:col-span-7 space-y-4">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) handleFileUpload(f);
-                }}
-                className="hidden"
-              />
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-950 border border-[#A3E635]/60 text-[#A3E635] hover:bg-[#A3E635]/10 text-xs font-semibold cursor-pointer"
-              >
-                <Upload className="w-3.5 h-3.5" />
-                <span>{stagedSourceUrl ? 'Replace Uploaded Photo' : 'Upload / Replace Photo'}</span>
-              </button>
-
-              <button
-                type="button"
-                disabled={isSegmenting}
-                onClick={() => void runBackgroundRemoval('auto')}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-500/20 border border-emerald-400/60 text-emerald-300 hover:bg-emerald-500/30 text-xs font-semibold cursor-pointer disabled:opacity-50"
-              >
-                <Wand2 className="w-3.5 h-3.5" />
-                <span>{isSegmenting ? 'Isolating...' : 'Remove Background'}</span>
-              </button>
-
-              <button
-                type="button"
-                disabled={isSegmenting}
-                onClick={() => void runBackgroundRemoval('vignette')}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/25 text-xs cursor-pointer disabled:opacity-50"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Studio Vignette Fallback</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => void handleRemovePhoto()}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-950 border border-rose-500/40 text-rose-300 hover:bg-rose-950/50 text-xs cursor-pointer"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span>Remove Photo</span>
-              </button>
-            </div>
-
-            {/* Segmentation Status / Honest Feedback Notice */}
-            {segInfo && (
-              <div
-                className={`p-3 rounded-xl border text-xs font-sans flex items-start gap-2.5 ${
-                  segInfo.confidence === 'high'
-                    ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-200'
-                    : segInfo.confidence === 'moderate'
-                    ? 'bg-cyan-950/50 border-cyan-500/40 text-cyan-200'
-                    : 'bg-amber-950/60 border-amber-500/50 text-amber-200'
-                }`}
-              >
-                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-                <div className="space-y-1">
-                  <div className="font-mono text-[11px] uppercase font-bold">
-                    Cutout Confidence: {segInfo.confidence} · Method: {segInfo.method} ({Math.round(segInfo.removedRatio * 100)}% isolated)
-                  </div>
-                  <p>{segInfo.message}</p>
-                </div>
-              </div>
-            )}
-
-            {/* Segmentation Sliders + Touchup Tools */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <SliderControl
-                label="Background Sensitivity"
-                value={sensitivity}
-                min={10}
-                max={95}
-                unit="%"
-                onChange={setSensitivity}
-              />
-              <SliderControl
-                label="Edge Feathering / Softness"
-                value={draft.edgeFeather}
-                min={0}
-                max={24}
-                unit="px"
-                onChange={(v) => setDraft((d) => ({ ...d, edgeFeather: v }))}
-              />
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => setShowBrushEditor((v) => !v)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs cursor-pointer ${
-                  showBrushEditor
-                    ? 'bg-[#A3E635]/20 border-[#A3E635] text-[#A3E635]'
-                    : 'bg-slate-950 border-slate-700 text-slate-300 hover:text-white'
-                }`}
-              >
-                <Brush className="w-3.5 h-3.5" />
-                <span>{showBrushEditor ? 'Hide Edge Brush Editor' : 'Refine Cutout Edges (Brush)'}</span>
-              </button>
-
-              {stagedCutoutUrl && (
-                <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-300 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={draft.cutoutEnabled}
-                    onChange={(e) =>
-                      setDraft((d) => ({ ...d, cutoutEnabled: e.target.checked }))
-                    }
-                  />
-                  <span>Use Isolated Cutout</span>
-                </label>
-              )}
-
-              <button
-                type="button"
-                onClick={() => setShowEndpointInput((v) => !v)}
-                className="text-[11px] font-mono text-cyan-400 hover:underline cursor-pointer ml-auto"
-              >
-                {showEndpointInput ? 'Hide External Endpoint' : 'Configure External AI Endpoint'}
-              </button>
-            </div>
-
-            {showEndpointInput && (
-              <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                <label className="block text-[11px] font-mono text-slate-300">
-                  Optional Proxy / Segmentation Endpoint URL (no secret API keys stored here)
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    type="url"
-                    value={customEndpoint}
-                    onChange={(e) => handleSaveEndpoint(e.target.value)}
-                    placeholder="https://your-proxy.example.com/remove-bg"
-                    className="flex-1 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono text-white"
-                  />
-                  <button
-                    type="button"
-                    disabled={isSegmenting || !customEndpoint.trim()}
-                    onClick={() => void runBackgroundRemoval('external')}
-                    className="px-3 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-500/50 text-cyan-300 text-xs font-mono cursor-pointer disabled:opacity-40"
-                  >
-                    Run Endpoint
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {showBrushEditor && (
-              <div className="p-4 rounded-xl bg-slate-950 border border-slate-700 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setBrushMode('erase')}
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded cursor-pointer ${
-                        brushMode === 'erase'
-                          ? 'bg-rose-500/25 border border-rose-400 text-rose-200'
-                          : 'bg-slate-900 border border-slate-700 text-slate-400'
-                      }`}
-                    >
-                      <Eraser className="w-3.5 h-3.5" />
-                      <span>Erase BG</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setBrushMode('restore')}
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded cursor-pointer ${
-                        brushMode === 'restore'
-                          ? 'bg-emerald-500/25 border border-emerald-400 text-emerald-200'
-                          : 'bg-slate-900 border border-slate-700 text-slate-400'
-                      }`}
-                    >
-                      <Brush className="w-3.5 h-3.5" />
-                      <span>Restore Person</span>
-                    </button>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11px] text-slate-400">Size: {brushSize}px</span>
-                    <input
-                      type="range"
-                      min={6}
-                      max={48}
-                      value={brushSize}
-                      onChange={(e) => setBrushSize(Number(e.target.value))}
-                      className="w-24 accent-[#A3E635]"
-                    />
-                  </div>
-                </div>
-                <div className="flex justify-center">
-                  <canvas
-                    ref={brushCanvasRef}
-                    onPointerDown={(e) => {
-                      isPaintingRef.current = true;
-                      void applyBrushStroke(e);
-                    }}
-                    onPointerMove={(e) => {
-                      if (isPaintingRef.current) void applyBrushStroke(e);
-                    }}
-                    onPointerUp={() => {
-                      isPaintingRef.current = false;
-                    }}
-                    onPointerLeave={() => {
-                      isPaintingRef.current = false;
-                    }}
-                    className="w-[240px] h-[240px] sm:w-[280px] sm:h-[280px] rounded-xl border border-slate-700 cursor-crosshair touch-none"
-                  />
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Interactive Drag-to-Reposition & Crop/Zoom Controls */}
-          <div className="lg:col-span-5 space-y-3">
-            <div className="p-3 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2.5">
-              <div className="flex items-center justify-between text-[11px] font-mono text-slate-300">
-                <span className="flex items-center gap-1.5">
-                  <Move className="w-3.5 h-3.5 text-cyan-400" />
-                  Drag to Reposition Inside Ring
-                </span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setDraft((d) => ({
-                      ...d,
-                      portraitZoom: 108,
-                      portraitOffsetX: 0,
-                      portraitOffsetY: -8,
-                      subjectScale: 102,
-                    }))
-                  }
-                  className="text-cyan-400 hover:underline cursor-pointer"
-                >
-                  Center
-                </button>
-              </div>
-
-              <div
-                onPointerDown={(e) => {
-                  setIsDraggingPan(true);
-                  dragStartRef.current = {
-                    x: e.clientX,
-                    y: e.clientY,
-                    ox: draft.portraitOffsetX,
-                    oy: draft.portraitOffsetY,
-                  };
-                }}
-                onPointerMove={(e) => {
-                  if (!isDraggingPan || !dragStartRef.current) return;
-                  const dx = ((e.clientX - dragStartRef.current.x) / 140) * 50;
-                  const dy = ((e.clientY - dragStartRef.current.y) / 140) * 50;
-                  setDraft((d) => ({
-                    ...d,
-                    portraitOffsetX: Math.max(-50, Math.min(50, Math.round(dragStartRef.current!.ox + dx))),
-                    portraitOffsetY: Math.max(-50, Math.min(50, Math.round(dragStartRef.current!.oy + dy))),
-                  }));
-                }}
-                onPointerUp={() => {
-                  setIsDraggingPan(false);
-                  dragStartRef.current = null;
-                }}
-                onPointerLeave={() => {
-                  setIsDraggingPan(false);
-                  dragStartRef.current = null;
-                }}
-                className="relative mx-auto w-36 h-36 rounded-full border-2 border-dashed border-[#A3E635]/60 overflow-hidden cursor-grab active:cursor-grabbing touch-none"
-                style={{ backgroundColor: draft.bgColor }}
-              >
-                <img
-                  src={activePreviewAvatar}
-                  alt="Crop position target"
-                  draggable={false}
-                  style={{
-                    transform: `translate(${draft.portraitOffsetX}%, ${draft.portraitOffsetY}%) scale(${(
-                      (draft.portraitZoom / 100) *
-                      (draft.subjectScale / 100)
-                    ).toFixed(2)})`,
-                  }}
-                  className="w-full h-full object-cover pointer-events-none select-none"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2.5">
-              <SliderControl
-                label="Zoom"
-                value={draft.portraitZoom}
-                min={100}
-                max={240}
-                unit="%"
-                onChange={(v) => setDraft((d) => ({ ...d, portraitZoom: v }))}
-              />
-              <SliderControl
-                label="Subject Size"
-                value={draft.subjectScale}
-                min={75}
-                max={135}
-                unit="%"
-                onChange={(v) => setDraft((d) => ({ ...d, subjectScale: v }))}
-              />
-              <SliderControl
-                label="Offset X"
-                value={draft.portraitOffsetX}
-                min={-50}
-                max={50}
-                unit="%"
-                onChange={(v) => setDraft((d) => ({ ...d, portraitOffsetX: v }))}
-              />
-              <SliderControl
-                label="Offset Y"
-                value={draft.portraitOffsetY}
-                min={-50}
-                max={50}
-                unit="%"
-                onChange={(v) => setDraft((d) => ({ ...d, portraitOffsetY: v }))}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* SECTION 2: 5 PORTRAIT PRESETS & COLOR CONTROLS */}
-      <div className="p-4 sm:p-5 rounded-xl bg-slate-900/75 border border-slate-800 space-y-4">
-        <div className="flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-[#A3E635]" />
-          <h4 className="text-xs font-bold uppercase tracking-wider text-white">
-            2. Cybersecurity Portrait Presets & Appearance Colours
-          </h4>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
-          {PORTRAIT_PRESETS.map((preset) => {
-            const active =
-              draft.primaryNeonColor.toUpperCase() === preset.primaryNeonColor &&
-              draft.bgColor.toUpperCase() === preset.bgColor;
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {SHAPE_OPTIONS.map((opt) => {
+            const selected = draft.frameShape === opt.id;
             return (
               <button
-                key={preset.id}
+                key={opt.id}
                 type="button"
-                onClick={() => applyPreset(preset)}
-                className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${
-                  active
-                    ? 'bg-slate-800 border-[#A3E635]'
+                onClick={() =>
+                  setDraft((d) => ({ ...d, frameShape: opt.id }))
+                }
+                className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-3.5 ${
+                  selected
+                    ? 'bg-slate-800/95 border-[#22D3EE] shadow-[0_0_20px_-6px_rgba(34,211,238,0.4)]'
                     : 'bg-slate-950/90 border-slate-800 hover:border-slate-600'
                 }`}
               >
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-white truncate">
-                    {preset.name}
+                {/* Mini geometric shape icon */}
+                <div
+                  style={{
+                    borderColor: selected ? draft.primaryNeonColor : '#475569',
+                  }}
+                  className={`shrink-0 border-2 bg-slate-900 ${
+                    opt.id === 'circle'
+                      ? 'w-10 h-10 rounded-full'
+                      : opt.id === 'arch'
+                      ? 'w-9 h-11 rounded-t-full rounded-b-md'
+                      : 'w-9 h-11 rounded-lg'
+                  }`}
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-bold text-white">
+                      {opt.label}
+                    </span>
+                    {opt.badge && (
+                      <span className="px-1.5 py-0.5 rounded bg-[#A3E635]/15 text-[#A3E635] text-[9px] font-mono uppercase">
+                        {opt.badge}
+                      </span>
+                    )}
                   </div>
-                  <div className="text-[10px] font-mono text-slate-400">
-                    {preset.primaryNeonColor}
-                  </div>
-                </div>
-                <div className="flex items-center gap-1 shrink-0">
-                  <span
-                    className="w-3.5 h-3.5 rounded-full border border-white/25"
-                    style={{ backgroundColor: preset.primaryNeonColor }}
-                  />
-                  <span
-                    className="w-3 h-3 rounded-full border border-white/25"
-                    style={{ backgroundColor: preset.secondaryAccentColor }}
-                  />
+                  <p className="text-[11px] font-sans text-slate-400 mt-0.5 leading-snug">
+                    {opt.description}
+                  </p>
                 </div>
               </button>
             );
           })}
         </div>
+      </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <ColorInput
-            label="Main Neon Colour"
-            value={draft.primaryNeonColor}
-            onChange={(hex) => setDraft((d) => ({ ...d, primaryNeonColor: hex }))}
-          />
-          <ColorInput
-            label="Secondary Accent Colour"
-            value={draft.secondaryAccentColor}
-            onChange={(hex) => setDraft((d) => ({ ...d, secondaryAccentColor: hex }))}
-          />
-          <ColorInput
-            label="Backdrop Colour"
-            value={draft.bgColor}
-            onChange={(hex) => setDraft((d) => ({ ...d, bgColor: hex }))}
-          />
+      {/* SECTION 2: PHOTO UPLOAD, ZOOM & POSITION */}
+      <div className="p-4 sm:p-5 rounded-xl bg-slate-900/75 border border-slate-800 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h4 className="text-xs font-bold uppercase tracking-wider text-white">
+            2. Photo &amp; Framing
+          </h4>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) handleFileUpload(f);
+              }}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-950 border border-[#A3E635]/60 text-[#A3E635] hover:bg-[#A3E635]/10 text-xs font-semibold cursor-pointer"
+            >
+              <Upload className="w-3.5 h-3.5" />
+              <span>
+                {stagedSourceUrl ? 'Replace Staged Photo' : 'Upload / Replace Photo'}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleRemovePhoto()}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-950 border border-rose-500/40 text-rose-300 hover:bg-rose-950/50 text-xs cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>Restore Default Photo</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+          {/* Interactive Drag Pad */}
+          <div className="md:col-span-4 p-3 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2.5">
+            <div className="flex items-center justify-between text-[11px] font-mono text-slate-300">
+              <span className="flex items-center gap-1.5">
+                <Move className="w-3.5 h-3.5 text-cyan-400" />
+                Drag to Reframe
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  setDraft((d) => ({
+                    ...d,
+                    portraitZoom: 100,
+                    portraitOffsetX: 0,
+                    portraitOffsetY: 0,
+                    subjectScale: 100,
+                  }))
+                }
+                className="text-cyan-400 hover:underline cursor-pointer"
+              >
+                Center
+              </button>
+            </div>
+
+            <div
+              onPointerDown={(e) => {
+                setIsDraggingPan(true);
+                dragStartRef.current = {
+                  x: e.clientX,
+                  y: e.clientY,
+                  ox: draft.portraitOffsetX,
+                  oy: draft.portraitOffsetY,
+                };
+              }}
+              onPointerMove={(e) => {
+                if (!isDraggingPan || !dragStartRef.current) return;
+                const dx = ((e.clientX - dragStartRef.current.x) / 140) * 50;
+                const dy = ((e.clientY - dragStartRef.current.y) / 140) * 50;
+                setDraft((d) => ({
+                  ...d,
+                  portraitOffsetX: Math.max(
+                    -50,
+                    Math.min(50, Math.round(dragStartRef.current!.ox + dx))
+                  ),
+                  portraitOffsetY: Math.max(
+                    -50,
+                    Math.min(50, Math.round(dragStartRef.current!.oy + dy))
+                  ),
+                }));
+              }}
+              onPointerUp={() => {
+                setIsDraggingPan(false);
+                dragStartRef.current = null;
+              }}
+              onPointerLeave={() => {
+                setIsDraggingPan(false);
+                dragStartRef.current = null;
+              }}
+              className={`relative mx-auto ${previewPadShapeClass} border-2 border-dashed border-[#22D3EE]/60 overflow-hidden cursor-grab active:cursor-grabbing touch-none`}
+              style={{ backgroundColor: draft.bgColor }}
+            >
+              <img
+                src={activePreviewAvatar}
+                alt="Crop position target"
+                draggable={false}
+                style={{
+                  transform: `translate(${draft.portraitOffsetX}%, ${draft.portraitOffsetY}%) scale(${(
+                    (draft.portraitZoom / 100) *
+                    (draft.subjectScale / 100)
+                  ).toFixed(2)})`,
+                  transformOrigin: 'center 22%',
+                }}
+                className="w-full h-full object-cover object-[50%_16%] pointer-events-none select-none"
+              />
+            </div>
+          </div>
+
+          {/* Core Sliders: Zoom, Offset X, Offset Y */}
+          <div className="md:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <SliderControl
+              label="Zoom"
+              value={draft.portraitZoom}
+              min={100}
+              max={240}
+              unit="%"
+              onChange={(v) => setDraft((d) => ({ ...d, portraitZoom: v }))}
+            />
+            <SliderControl
+              label="Horizontal Offset"
+              value={draft.portraitOffsetX}
+              min={-50}
+              max={50}
+              unit="%"
+              onChange={(v) => setDraft((d) => ({ ...d, portraitOffsetX: v }))}
+            />
+            <SliderControl
+              label="Vertical Offset"
+              value={draft.portraitOffsetY}
+              min={-50}
+              max={50}
+              unit="%"
+              onChange={(v) => setDraft((d) => ({ ...d, portraitOffsetY: v }))}
+            />
+          </div>
         </div>
       </div>
 
-      {/* SECTION 3: ANIMATION & RING GEOMETRY CONTROLS */}
+      {/* SECTION 3: BORDER, GLOW, LIGHTING & CALM ANIMATION */}
       <div className="p-4 sm:p-5 rounded-xl bg-slate-900/75 border border-slate-800 space-y-4">
         <div className="flex items-center gap-2">
           <Sliders className="w-4 h-4 text-cyan-400" />
           <h4 className="text-xs font-bold uppercase tracking-wider text-white">
-            3. Ring System, Lighting & Animation Controls
+            3. Border, Glow &amp; Motion
           </h4>
         </div>
 
-        {/* Toggle switches */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-          <label className="flex items-center justify-between p-3 rounded-xl bg-slate-950/90 border border-slate-800 cursor-pointer">
-            <span className="text-slate-200 font-semibold">Enable Ring & BG Animation</span>
-            <input
-              type="checkbox"
-              checked={draft.animationEnabled}
-              onChange={(e) =>
-                setDraft((d) => ({ ...d, animationEnabled: e.target.checked }))
-              }
-            />
-          </label>
-          <label className="flex items-center justify-between p-3 rounded-xl bg-slate-950/90 border border-slate-800 cursor-pointer">
-            <span className="text-slate-200 font-semibold">Show Security Icons</span>
-            <input
-              type="checkbox"
-              checked={draft.iconsVisible}
-              onChange={(e) =>
-                setDraft((d) => ({ ...d, iconsVisible: e.target.checked }))
-              }
-            />
-          </label>
-          <label className="flex items-center justify-between p-3 rounded-xl bg-slate-950/90 border border-slate-800 cursor-pointer">
-            <span className="text-slate-200 font-semibold">Icon Glow Pulse Animation</span>
-            <input
-              type="checkbox"
-              checked={draft.iconAnimationEnabled}
-              onChange={(e) =>
-                setDraft((d) => ({ ...d, iconAnimationEnabled: e.target.checked }))
-              }
-            />
-          </label>
-        </div>
-
-        {/* Sliders */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <SliderControl
-            label="Ring Rotation Speed"
-            value={draft.ringSpeed}
-            min={10}
-            max={100}
-            unit="%"
-            onChange={(v) => setDraft((d) => ({ ...d, ringSpeed: v }))}
+          <ColorInput
+            label="Primary Border Color"
+            value={draft.primaryNeonColor}
+            onChange={(hex) =>
+              setDraft((d) => ({ ...d, primaryNeonColor: hex }))
+            }
+          />
+          <ColorInput
+            label="Secondary Accent Color"
+            value={draft.secondaryAccentColor}
+            onChange={(hex) =>
+              setDraft((d) => ({ ...d, secondaryAccentColor: hex }))
+            }
           />
           <SliderControl
             label="Glow Intensity"
@@ -1124,115 +961,521 @@ export const PortraitStudioTab: React.FC<PortraitStudioTabProps> = ({
             onChange={(v) => setDraft((d) => ({ ...d, glowIntensity: v }))}
           />
           <SliderControl
-            label="Rim Light Intensity"
-            value={draft.rimLightIntensity}
-            min={0}
-            max={100}
-            unit="%"
-            onChange={(v) => setDraft((d) => ({ ...d, rimLightIntensity: v }))}
-          />
-          <SliderControl
-            label="Particle Speed"
-            value={draft.particleSpeed}
-            min={0}
-            max={100}
-            unit="%"
-            onChange={(v) => setDraft((d) => ({ ...d, particleSpeed: v }))}
-          />
-          <SliderControl
-            label="BG Animation Intensity"
-            value={draft.bgAnimationIntensity}
-            min={0}
-            max={100}
-            unit="%"
-            onChange={(v) => setDraft((d) => ({ ...d, bgAnimationIntensity: v }))}
-          />
-          <SliderControl
-            label="Number of Rings"
-            value={draft.ringCount}
-            min={2}
-            max={5}
-            onChange={(v) => setDraft((d) => ({ ...d, ringCount: v }))}
-          />
-          <SliderControl
-            label="Ring Thickness"
+            label="Border Thickness"
             value={draft.ringThickness}
             min={1}
             max={6}
             unit="px"
             onChange={(v) => setDraft((d) => ({ ...d, ringThickness: v }))}
           />
-
-          {/* Rotation Direction */}
-          <div className="p-3 rounded-xl bg-slate-950/90 border border-slate-800 space-y-1.5">
-            <label className="block text-[11px] font-mono text-slate-300">
-              Primary Ring Direction
-            </label>
-            <div className="grid grid-cols-2 gap-1.5">
-              {(['clockwise', 'counterclockwise'] as const).map((dir) => (
-                <button
-                  key={dir}
-                  type="button"
-                  onClick={() => setDraft((d) => ({ ...d, ringDirection: dir }))}
-                  className={`px-2 py-1.5 rounded text-[11px] font-mono cursor-pointer ${
-                    draft.ringDirection === dir
-                      ? 'bg-[#A3E635] text-[#080E19] font-bold'
-                      : 'bg-slate-900 border border-slate-700 text-slate-300'
-                  }`}
-                >
-                  {dir === 'clockwise' ? 'Clockwise' : 'Anticlockwise'}
-                </button>
-              ))}
-            </div>
-          </div>
         </div>
 
-        {/* Portrait Size & Alignment */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-stretch text-xs">
           <div className="p-3 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2">
             <label className="block text-[11px] font-mono text-slate-300">
-              Portrait Frame Size
+              Portrait Size
             </label>
-            <div className="grid grid-cols-3 gap-2">
-              {(['compact', 'standard', 'large'] as PortraitSizeMode[]).map((size) => (
-                <button
-                  key={size}
-                  type="button"
-                  onClick={() => setDraft((d) => ({ ...d, portraitSize: size }))}
-                  className={`py-1.5 rounded text-[11px] font-mono capitalize cursor-pointer ${
-                    draft.portraitSize === size
-                      ? 'bg-cyan-500/25 border border-cyan-400 text-cyan-200 font-bold'
-                      : 'bg-slate-900 border border-slate-700 text-slate-400'
-                  }`}
-                >
-                  {size}
-                </button>
-              ))}
+            <div className="grid grid-cols-3 gap-1.5">
+              {(['compact', 'standard', 'large'] as PortraitSizeMode[]).map(
+                (size) => (
+                  <button
+                    key={size}
+                    type="button"
+                    onClick={() =>
+                      setDraft((d) => ({ ...d, portraitSize: size }))
+                    }
+                    className={`py-1.5 rounded text-[11px] font-mono capitalize cursor-pointer ${
+                      draft.portraitSize === size
+                        ? 'bg-cyan-500/25 border border-cyan-400 text-cyan-200 font-bold'
+                        : 'bg-slate-900 border border-slate-700 text-slate-400'
+                    }`}
+                  >
+                    {size}
+                  </button>
+                )
+              )}
             </div>
           </div>
 
-          <div className="p-3 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2">
-            <label className="block text-[11px] font-mono text-slate-300">
-              Hero Column Positioning
-            </label>
-            <div className="grid grid-cols-3 gap-2">
-              {(['left', 'center', 'right'] as PortraitAlignMode[]).map((pos) => (
-                <button
-                  key={pos}
-                  type="button"
-                  onClick={() => setDraft((d) => ({ ...d, portraitPosition: pos }))}
-                  className={`py-1.5 rounded text-[11px] font-mono capitalize cursor-pointer ${
-                    draft.portraitPosition === pos
-                      ? 'bg-cyan-500/25 border border-cyan-400 text-cyan-200 font-bold'
-                      : 'bg-slate-900 border border-slate-700 text-slate-400'
-                  }`}
-                >
-                  {pos}
-                </button>
-              ))}
+          <label className="flex items-center justify-between p-3 rounded-xl bg-slate-950/90 border border-slate-800 cursor-pointer">
+            <div>
+              <div className="text-slate-200 font-semibold">
+                Calm Glow &amp; Hover Lift
+              </div>
+              <div className="text-[10px] font-sans text-slate-400">
+                Subtle breathing aura &amp; gentle lift
+              </div>
+            </div>
+            <input
+              type="checkbox"
+              checked={draft.animationEnabled}
+              onChange={(e) =>
+                setDraft((d) => ({ ...d, animationEnabled: e.target.checked }))
+              }
+            />
+          </label>
+
+          <label className="flex items-center justify-between p-3 rounded-xl bg-slate-950/90 border border-slate-800 cursor-pointer">
+            <div>
+              <div className="text-slate-200 font-semibold">
+                Holo Shimmer Lighting
+              </div>
+              <div className="text-[10px] font-sans text-slate-400">
+                Optional diagonal prism highlight
+              </div>
+            </div>
+            <input
+              type="checkbox"
+              checked={draftHoloShimmer}
+              onChange={(e) => setDraftHoloShimmer(e.target.checked)}
+            />
+          </label>
+        </div>
+      </div>
+
+      {/* SECTION 4: COLLAPSIBLE ADVANCED DRAWER */}
+      <div className="rounded-xl bg-slate-900/60 border border-slate-800 overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setShowAdvanced((v) => !v)}
+          className="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-slate-900/90 transition-colors cursor-pointer"
+        >
+          <div>
+            <div className="text-xs font-bold uppercase tracking-wider text-slate-200">
+              Advanced Controls
+            </div>
+            <div className="text-[11px] font-sans text-slate-400">
+              Background cutout tools, color presets, backdrop color, hero column alignment &amp; Circle-mode rings
             </div>
           </div>
-        </div>
+          {showAdvanced ? (
+            <ChevronUp className="w-4 h-4 text-cyan-400 shrink-0" />
+          ) : (
+            <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
+          )}
+        </button>
+
+        {showAdvanced && (
+          <div className="p-4 sm:p-5 pt-2 border-t border-slate-800 space-y-6">
+            {/* Presets & Backdrop */}
+            <div className="space-y-3">
+              <div className="text-[11px] font-mono uppercase tracking-wider text-slate-300">
+                Color Presets &amp; Backdrop
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                {PORTRAIT_PRESETS.map((preset) => {
+                  const active =
+                    draft.primaryNeonColor.toUpperCase() ===
+                      preset.primaryNeonColor &&
+                    draft.bgColor.toUpperCase() === preset.bgColor;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => applyPreset(preset)}
+                      className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                        active
+                          ? 'bg-slate-800 border-[#A3E635]'
+                          : 'bg-slate-950/90 border-slate-800 hover:border-slate-600'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-white truncate">
+                          {preset.name}
+                        </div>
+                        <div className="text-[10px] font-mono text-slate-400">
+                          {preset.primaryNeonColor}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <span
+                          className="w-3 h-3 rounded-full border border-white/25"
+                          style={{ backgroundColor: preset.primaryNeonColor }}
+                        />
+                        <span
+                          className="w-3 h-3 rounded-full border border-white/25"
+                          style={{ backgroundColor: preset.secondaryAccentColor }}
+                        />
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <ColorInput
+                  label="Backdrop Color"
+                  value={draft.bgColor}
+                  onChange={(hex) => setDraft((d) => ({ ...d, bgColor: hex }))}
+                />
+                <SliderControl
+                  label="Subject Scale"
+                  value={draft.subjectScale}
+                  min={75}
+                  max={135}
+                  unit="%"
+                  onChange={(v) => setDraft((d) => ({ ...d, subjectScale: v }))}
+                />
+                <div className="p-3 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2">
+                  <label className="block text-[11px] font-mono text-slate-300">
+                    Hero Column Alignment
+                  </label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {(['left', 'center', 'right'] as PortraitAlignMode[]).map(
+                      (pos) => (
+                        <button
+                          key={pos}
+                          type="button"
+                          onClick={() =>
+                            setDraft((d) => ({ ...d, portraitPosition: pos }))
+                          }
+                          className={`py-1.5 rounded text-[11px] font-mono capitalize cursor-pointer ${
+                            draft.portraitPosition === pos
+                              ? 'bg-cyan-500/25 border border-cyan-400 text-cyan-200 font-bold'
+                              : 'bg-slate-900 border border-slate-700 text-slate-400'
+                          }`}
+                        >
+                          {pos}
+                        </button>
+                      )
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Background Cutout / Segmentation Tools */}
+            <div className="space-y-3 pt-4 border-t border-slate-800">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-slate-300">
+                  <Scissors className="w-3.5 h-3.5 text-[#A3E635]" />
+                  <span>Optional Subject Cutout &amp; Edge Refinement</span>
+                </div>
+                <span className="text-[11px] font-sans text-slate-500">
+                  Original background works great in Card/Arch; use cutout only if isolating person
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  disabled={isSegmenting}
+                  onClick={() => void runBackgroundRemoval('auto')}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-500/20 border border-emerald-400/60 text-emerald-300 hover:bg-emerald-500/30 text-xs font-semibold cursor-pointer disabled:opacity-50"
+                >
+                  <Wand2 className="w-3.5 h-3.5" />
+                  <span>
+                    {isSegmenting ? 'Isolating...' : 'Remove Background'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={isSegmenting}
+                  onClick={() => void runBackgroundRemoval('vignette')}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/25 text-xs cursor-pointer disabled:opacity-50"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Studio Vignette Fallback</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowBrushEditor((v) => !v)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs cursor-pointer ${
+                    showBrushEditor
+                      ? 'bg-[#A3E635]/20 border-[#A3E635] text-[#A3E635]'
+                      : 'bg-slate-950 border-slate-700 text-slate-300 hover:text-white'
+                  }`}
+                >
+                  <Brush className="w-3.5 h-3.5" />
+                  <span>
+                    {showBrushEditor
+                      ? 'Hide Edge Brush'
+                      : 'Refine Cutout Edges'}
+                  </span>
+                </button>
+
+                {stagedCutoutUrl && (
+                  <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-300 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={draft.cutoutEnabled}
+                      onChange={(e) =>
+                        setDraft((d) => ({
+                          ...d,
+                          cutoutEnabled: e.target.checked,
+                        }))
+                      }
+                    />
+                    <span>Use Isolated Cutout</span>
+                  </label>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setShowEndpointInput((v) => !v)}
+                  className="text-[11px] font-mono text-cyan-400 hover:underline cursor-pointer ml-auto"
+                >
+                  {showEndpointInput
+                    ? 'Hide External Endpoint'
+                    : 'External Segmentation Endpoint'}
+                </button>
+              </div>
+
+              {segInfo && (
+                <div
+                  className={`p-3 rounded-xl border text-xs font-sans flex items-start gap-2.5 ${
+                    segInfo.confidence === 'high'
+                      ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-200'
+                      : segInfo.confidence === 'moderate'
+                      ? 'bg-cyan-950/50 border-cyan-500/40 text-cyan-200'
+                      : 'bg-amber-950/60 border-amber-500/50 text-amber-200'
+                  }`}
+                >
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <div className="space-y-1">
+                    <div className="font-mono text-[11px] uppercase font-bold">
+                      Cutout Confidence: {segInfo.confidence} · Method:{' '}
+                      {segInfo.method} ({Math.round(segInfo.removedRatio * 100)}%
+                      isolated)
+                    </div>
+                    <p>{segInfo.message}</p>
+                  </div>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <SliderControl
+                  label="Background Sensitivity"
+                  value={sensitivity}
+                  min={10}
+                  max={95}
+                  unit="%"
+                  onChange={setSensitivity}
+                />
+                <SliderControl
+                  label="Edge Feathering"
+                  value={draft.edgeFeather}
+                  min={0}
+                  max={24}
+                  unit="px"
+                  onChange={(v) => setDraft((d) => ({ ...d, edgeFeather: v }))}
+                />
+                <SliderControl
+                  label="Cutout Rim Light"
+                  value={draft.rimLightIntensity}
+                  min={0}
+                  max={100}
+                  unit="%"
+                  onChange={(v) =>
+                    setDraft((d) => ({ ...d, rimLightIntensity: v }))
+                  }
+                />
+              </div>
+
+              {showEndpointInput && (
+                <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                  <label className="block text-[11px] font-mono text-slate-300">
+                    Optional Proxy Segmentation Endpoint URL
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="url"
+                      value={customEndpoint}
+                      onChange={(e) => handleSaveEndpoint(e.target.value)}
+                      placeholder="https://your-proxy.example.com/remove-bg"
+                      className="flex-1 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono text-white"
+                    />
+                    <button
+                      type="button"
+                      disabled={isSegmenting || !customEndpoint.trim()}
+                      onClick={() => void runBackgroundRemoval('external')}
+                      className="px-3 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-500/50 text-cyan-300 text-xs font-mono cursor-pointer disabled:opacity-40"
+                    >
+                      Run Endpoint
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {showBrushEditor && (
+                <div className="p-4 rounded-xl bg-slate-950 border border-slate-700 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setBrushMode('erase')}
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded cursor-pointer ${
+                          brushMode === 'erase'
+                            ? 'bg-rose-500/25 border border-rose-400 text-rose-200'
+                            : 'bg-slate-900 border border-slate-700 text-slate-400'
+                        }`}
+                      >
+                        <Eraser className="w-3.5 h-3.5" />
+                        <span>Erase BG</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setBrushMode('restore')}
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded cursor-pointer ${
+                          brushMode === 'restore'
+                            ? 'bg-emerald-500/25 border border-emerald-400 text-emerald-200'
+                            : 'bg-slate-900 border border-slate-700 text-slate-400'
+                        }`}
+                      >
+                        <Brush className="w-3.5 h-3.5" />
+                        <span>Restore Person</span>
+                      </button>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[11px] text-slate-400">
+                        Size: {brushSize}px
+                      </span>
+                      <input
+                        type="range"
+                        min={6}
+                        max={48}
+                        value={brushSize}
+                        onChange={(e) => setBrushSize(Number(e.target.value))}
+                        className="w-24 accent-[#A3E635]"
+                      />
+                    </div>
+                  </div>
+                  <div className="flex justify-center">
+                    <canvas
+                      ref={brushCanvasRef}
+                      onPointerDown={(e) => {
+                        isPaintingRef.current = true;
+                        void applyBrushStroke(e);
+                      }}
+                      onPointerMove={(e) => {
+                        if (isPaintingRef.current) void applyBrushStroke(e);
+                      }}
+                      onPointerUp={() => {
+                        isPaintingRef.current = false;
+                      }}
+                      onPointerLeave={() => {
+                        isPaintingRef.current = false;
+                      }}
+                      className="w-[240px] h-[240px] sm:w-[280px] sm:h-[280px] rounded-xl border border-slate-700 cursor-crosshair touch-none"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Circle-only Legacy Ring & Cyber Effects */}
+            <div className="space-y-3 pt-4 border-t border-slate-800">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-[11px] font-mono uppercase tracking-wider text-slate-300">
+                  Circle Mode Ring &amp; Ambient Overlay Options
+                </div>
+                {draft.frameShape !== 'circle' && (
+                  <span className="text-[11px] font-sans text-amber-300/90">
+                    Active only when Frame Shape is set to Circle
+                  </span>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <SliderControl
+                  label="Number of Rings"
+                  value={draft.ringCount}
+                  min={1}
+                  max={5}
+                  onChange={(v) => setDraft((d) => ({ ...d, ringCount: v }))}
+                />
+                <SliderControl
+                  label="Ring Speed"
+                  value={draft.ringSpeed}
+                  min={10}
+                  max={100}
+                  unit="%"
+                  onChange={(v) => setDraft((d) => ({ ...d, ringSpeed: v }))}
+                />
+                <SliderControl
+                  label="Particle Speed"
+                  value={draft.particleSpeed}
+                  min={0}
+                  max={100}
+                  unit="%"
+                  onChange={(v) =>
+                    setDraft((d) => ({ ...d, particleSpeed: v }))
+                  }
+                />
+                <SliderControl
+                  label="Circle Matrix BG Rain"
+                  value={draft.bgAnimationIntensity}
+                  min={0}
+                  max={100}
+                  unit="%"
+                  onChange={(v) =>
+                    setDraft((d) => ({ ...d, bgAnimationIntensity: v }))
+                  }
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div className="p-3 rounded-xl bg-slate-950/90 border border-slate-800 space-y-1.5">
+                  <label className="block text-[11px] font-mono text-slate-300">
+                    Primary Ring Direction
+                  </label>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {(['clockwise', 'counterclockwise'] as const).map((dir) => (
+                      <button
+                        key={dir}
+                        type="button"
+                        onClick={() =>
+                          setDraft((d) => ({ ...d, ringDirection: dir }))
+                        }
+                        className={`px-2 py-1.5 rounded text-[11px] font-mono cursor-pointer ${
+                          draft.ringDirection === dir
+                            ? 'bg-[#A3E635] text-[#080E19] font-bold'
+                            : 'bg-slate-900 border border-slate-700 text-slate-300'
+                        }`}
+                      >
+                        {dir === 'clockwise' ? 'Clockwise' : 'Anticlockwise'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <label className="flex items-center justify-between p-3 rounded-xl bg-slate-950/90 border border-slate-800 cursor-pointer">
+                  <span className="text-slate-200 font-semibold">
+                    Show Security Perimeter Icons
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={draft.iconsVisible}
+                    onChange={(e) =>
+                      setDraft((d) => ({
+                        ...d,
+                        iconsVisible: e.target.checked,
+                      }))
+                    }
+                  />
+                </label>
+
+                <label className="flex items-center justify-between p-3 rounded-xl bg-slate-950/90 border border-slate-800 cursor-pointer">
+                  <span className="text-slate-200 font-semibold">
+                    Icon Glow Pulse Animation
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={draft.iconAnimationEnabled}
+                    onChange={(e) =>
+                      setDraft((d) => ({
+                        ...d,
+                        iconAnimationEnabled: e.target.checked,
+                      }))
+                    }
+                  />
+                </label>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -440,6 +440,21 @@
   animation: portrait-icon-glow 3.2s ease-in-out infinite;
 }
 
+@keyframes portrait-calm-breathe {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(0.985);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.025);
+  }
+}
+
+.portrait-calm-glow {
+  animation: portrait-calm-breathe 6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cyber-section-highlight,
   .cert-lightning-bolt,
@@ -448,7 +463,8 @@
   .matrix-node-pulse,
   .matrix-node-pulse-delay,
   .portrait-orbit-spin,
-  .portrait-icon-pulse {
+  .portrait-icon-pulse,
+  .portrait-calm-glow {
     animation: none !important;
     transform: none !important;
     filter: none !important;

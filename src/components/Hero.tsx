@@ -8,7 +8,6 @@ import {
   Camera,
 } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
-import { useProfilePicture } from '../context/ProfilePictureContext';
 import { useAuth } from '../context/AuthContext';
 import { useSiteConfig } from '../context/SiteConfigContext';
 import { MatrixCyberBackground } from './MatrixCyberBackground';

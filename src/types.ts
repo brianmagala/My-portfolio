@@ -88,11 +88,13 @@ export type PortraitPresetId =
   | 'neon-blue'
   | 'dark-obsidian';
 
+export type PortraitFrameShape = 'card' | 'arch' | 'circle';
 export type PortraitDirection = 'clockwise' | 'counterclockwise';
 export type PortraitSizeMode = 'compact' | 'standard' | 'large';
 export type PortraitAlignMode = 'left' | 'center' | 'right';
 
 export interface PortraitStudioSettings {
+  frameShape: PortraitFrameShape;
   portraitZoom: number;
   portraitOffsetX: number;
   portraitOffsetY: number;

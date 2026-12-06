@@ -321,6 +321,7 @@
       "description": "Publicly applied animated cybersecurity profile portrait studio configuration managed exclusively by the main admin at /siteConfig/portrait.",
       "type": "object",
       "properties": {
+        "frameShape": { "type": "string", "enum": ["card", "arch", "circle"], "maxLength": 16 },
         "portraitZoom": { "type": "integer", "description": "Zoom percentage (100-240)." },
         "portraitOffsetX": { "type": "integer", "description": "Horizontal offset percentage (-50 to 50)." },
         "portraitOffsetY": { "type": "integer", "description": "Vertical offset percentage (-50 to 50)." },
@@ -339,7 +340,7 @@
         "secondaryAccentColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "maxLength": 7 },
         "bgColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "maxLength": 7 },
         "ringThickness": { "type": "integer", "description": "Stroke thickness scale (1-6)." },
-        "ringCount": { "type": "integer", "description": "Number of concentric orbital rings (2-5)." },
+        "ringCount": { "type": "integer", "description": "Number of concentric orbital rings (1-5)." },
         "portraitSize": { "type": "string", "enum": ["compact", "standard", "large"], "maxLength": 16 },
         "portraitPosition": { "type": "string", "enum": ["left", "center", "right"], "maxLength": 16 },
         "iconsVisible": { "type": "boolean" },
@@ -347,6 +348,7 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": [
+        "frameShape",
         "portraitZoom",
         "portraitOffsetX",
         "portraitOffsetY",

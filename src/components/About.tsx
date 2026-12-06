@@ -8,18 +8,18 @@ import {
   Mail,
   GraduationCap,
   ShieldCheck,
-  Camera,
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { DEVELOPER_INFO } from '../data/portfolioData';
 import { useProfilePicture } from '../context/ProfilePictureContext';
 import { useAuth } from '../context/AuthContext';
 import { useSiteConfig } from '../context/SiteConfigContext';
+import { PortraitAvatarThumb } from './CyberPortraitFrame';
 
 export const About: React.FC = () => {
-  const { avatarUrl, isFullFit, objectPosition, openUploadModal } = useProfilePicture();
+  const { openUploadModal } = useProfilePicture();
   const { isAdmin } = useAuth();
-  const { siteConfig, themeConfig } = useSiteConfig();
+  const { siteConfig } = useSiteConfig();
 
   const focusPillars = [
     {
@@ -129,42 +129,12 @@ export const About: React.FC = () => {
           >
             <div className="flex items-center justify-between gap-3 border-b border-slate-800 pb-4 mb-5">
               <div className="flex items-center gap-3.5">
-                <div
+                <PortraitAvatarThumb
+                  sizeClass="w-14 h-14"
                   onClick={isAdmin ? openUploadModal : undefined}
                   title={isAdmin ? 'Edit profile photo' : DEVELOPER_INFO.name}
-                  className={`group relative w-14 h-14 ${
-                    themeConfig.profileFrameStyle === 'circle' ? 'rounded-full' : 'rounded-xl'
-                  } bg-[#0D1728] profile-frame-border overflow-hidden shrink-0 ${
-                    isAdmin ? 'cursor-pointer' : ''
-                  }`}
-                >
-                  <img
-                    src={avatarUrl}
-                    alt={DEVELOPER_INFO.name}
-                    referrerPolicy="no-referrer"
-                    style={!isFullFit ? { objectPosition } : undefined}
-                    className={`w-full h-full ${isFullFit ? 'object-contain' : 'object-cover'}`}
-                  />
-                  {themeConfig.profileHoloShimmer && (
-                    <>
-                      <div
-                        aria-hidden="true"
-                        className="absolute inset-0 pointer-events-none profile-holo-prism z-10"
-                      />
-                      <div
-                        aria-hidden="true"
-                        className="absolute inset-0 pointer-events-none overflow-hidden z-10"
-                      >
-                        <div className="absolute inset-y-0 left-0 w-1/2 profile-holo-shimmer" />
-                      </div>
-                    </>
-                  )}
-                  {isAdmin && (
-                    <div className="absolute inset-0 z-20 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                      <Camera className="w-4 h-4 text-[#A3E635]" />
-                    </div>
-                  )}
-                </div>
+                  showAdminHint={isAdmin}
+                />
                 <div>
                   <div className="text-xs font-mono text-[#A3E635] flex items-center gap-1.5">
                     <ShieldCheck className="w-3.5 h-3.5" />

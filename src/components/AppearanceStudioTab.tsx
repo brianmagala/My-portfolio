@@ -395,8 +395,8 @@ export const AppearanceStudioTab: React.FC<AppearanceStudioTabProps> = ({
           <div
             className={`relative rounded-xl border border-slate-700/80 overflow-hidden transition-all duration-300 ${
               previewViewport === 'mobile'
-                ? 'w-[310px] min-h-[340px] px-4 py-6'
-                : 'w-full min-h-[250px] px-6 py-7'
+                ? 'w-[310px] min-h-[370px] px-4 py-6'
+                : 'w-full min-h-[270px] px-6 py-7'
             }`}
           >
             <MatrixCyberBackground

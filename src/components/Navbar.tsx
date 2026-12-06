@@ -14,6 +14,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useSiteConfig } from '../context/SiteConfigContext';
 import { useProfilePicture } from '../context/ProfilePictureContext';
+import { PortraitAvatarThumb } from './CyberPortraitFrame';
 
 interface NavbarProps {
   onOpenResume: () => void;
@@ -81,28 +82,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResume }) => {
           id="nav-logo"
           className="flex items-center gap-3 shrink-0 group focus:outline-none"
         >
-          <div className="w-9 h-9 rounded-lg bg-[#111F33] border border-[#A3E635]/40 flex items-center justify-center group-hover:border-[#A3E635] transition-colors shrink-0">
-            <svg
-              viewBox="0 0 24 24"
-              className="w-5 h-5"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M12 2.5L4 6V11.8C4 16.8 7.4 21.1 12 22.5C16.6 21.1 20 16.8 20 11.8V6L12 2.5Z"
-                stroke="#A3E635"
-                strokeWidth="1.8"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M9.5 11.5L11.2 13.2L15 9.4"
-                stroke="#22D3EE"
-                strokeWidth="1.9"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </div>
+          <PortraitAvatarThumb
+            sizeClass="w-9 h-9"
+            title="Brian Semakula Magala"
+          />
           <div className="flex flex-col leading-tight whitespace-nowrap">
             <span className="text-sm font-bold tracking-wider text-[#F8FAFC] group-hover:text-[#A3E635] transition-colors">
               BRIAN MAGALA
