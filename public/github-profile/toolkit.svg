@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 340" width="1000" height="340" role="img" aria-label="Brian Magala Security Toolkit Matrix">
+  <defs>
+    <linearGradient id="tkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#22D3EE"/>
+      <stop offset="100%" stop-color="#A3E635"/>
+    </linearGradient>
+    <style>
+      .mono { font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .hud { font-family: 'Orbitron', system-ui, sans-serif; font-weight: 700; }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="998" height="338" rx="18" fill="#04080D" stroke="#1E293B" stroke-width="1.5"/>
+  <rect x="44" y="34" width="912" height="36" rx="8" fill="#080E19" stroke="#22D3EE" stroke-opacity="0.35"/>
+  <text x="62" y="57" font-size="13" fill="#22D3EE" class="mono">┌──(brian㉿kali-sec-ops)-[~] └─$ ./toolkit --list</text>
+
+  <!-- Row 1: Programming -->
+  <text x="48" y="106" font-size="12" fill="#A3E635" class="hud">01. LANGUAGES &amp; ENGINEERING</text>
+  <text x="48" y="134" font-size="14" fill="#E2E8F0" class="mono">Java 17 (Concurrent Sockets)  ·  Python 3 (AsyncIO / Scapy)  ·  PHP 8.2  ·  Bash  ·  SQL</text>
+
+  <!-- Row 2: Security & Recon -->
+  <text x="48" y="180" font-size="12" fill="#22D3EE" class="hud">02. RECON, PACKET &amp; WEB SECURITY</text>
+  <text x="48" y="208" font-size="14" fill="#E2E8F0" class="mono">Nmap  ·  Wireshark  ·  TShark  ·  Tcpdump  ·  Burp Suite  ·  Gobuster  ·  Nikto  ·  iptables</text>
+
+  <!-- Row 3: Platforms & Hardware Track -->
+  <text x="48" y="254" font-size="12" fill="#A3E635" class="hud">03. LAB ENVIRONMENT &amp; LONG-TERM HARDWARE TRACK</text>
+  <text x="48" y="282" font-size="14" fill="#E2E8F0" class="mono">Kali Linux  ·  Ubuntu LTS  ·  TryHackMe  ·  Hack The Box  ·  IP Camera / RTSP  ·  PLC / ICS Security</text>
+
+  <line x1="48" y1="306" x2="952" y2="306" stroke="url(#tkGrad)" stroke-opacity="0.25" stroke-width="1"/>
+  <text x="48" y="324" font-size="11" fill="#94A3B8" class="mono">[ 20+ tools &amp; protocols · Authorized home labs &amp; defensive research ]</text>
+</svg>

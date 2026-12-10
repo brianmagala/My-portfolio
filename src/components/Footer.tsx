@@ -6,12 +6,12 @@ import { useSiteConfig } from '../context/SiteConfigContext';
 import { VisitorIntelBadge } from './VisitorIntelBadge';
 
 const FOOTER_LINKS = [
-  { label: 'Home', href: '#hero' },
+  { label: 'Home', href: '#home' },
   { label: 'About', href: '#about' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Journey', href: '#journey' },
+  { label: 'Arsenal', href: '#arsenal' },
   { label: 'Projects', href: '#projects' },
-  { label: 'Certifications', href: '#certificates' },
+  { label: 'Labs', href: '#labs' },
+  { label: 'Practice', href: '#practice' },
   { label: 'Contact', href: '#contact' },
 ];
 
@@ -120,7 +120,7 @@ export const Footer: React.FC = () => {
         {/* Bottom Copyright & Subtle Controls */}
         <div className="mt-8 pt-5 border-t border-slate-800/70 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
           <p className="text-[#94A3B8]">
-            © {new Date().getFullYear()} Brian Semakula Magala. All rights reserved.
+            © {new Date().getFullYear()} Brian Semakula Magala · Ethical Hacking &amp; Authorized Security Research Only.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3">

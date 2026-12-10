@@ -16,9 +16,11 @@ import { About } from './components/About';
 import { ProfileUploadSection } from './components/ProfileUploadSection';
 import { Skills } from './components/Skills';
 import { Journey } from './components/Journey';
+import { EthicalArsenalSection } from './components/EthicalArsenalSection';
 import { PlatformProfiles } from './components/PlatformProfiles';
 import { Projects } from './components/Projects';
 import { LabsSection } from './components/LabsSection';
+import { CyberPracticeHub } from './components/CyberPracticeHub';
 import { TerminalWidget } from './components/Terminal';
 import { CertificatesSection } from './components/CertificatesSection';
 import { DefenseGridSection } from './components/DefenseGridSection';
@@ -144,6 +146,9 @@ const PortfolioContent: React.FC = () => {
           {/* Technical Skills & Architecture Graph */}
           <Skills />
 
+          {/* Ethical Hacking Methodology & Toolkit Arsenal */}
+          <EthicalArsenalSection />
+
           {/* Cybersecurity Learning Journey */}
           <Journey />
 
@@ -155,6 +160,9 @@ const PortfolioContent: React.FC = () => {
 
           {/* Structured Security Labs */}
           {siteConfig.showLabsSection && <LabsSection />}
+
+          {/* Interactive Cyber Practice Hub (Quiz, Command Drill, Field Tips) */}
+          <CyberPracticeHub />
 
           {/* Interactive Terminal CLI */}
           <TerminalWidget />

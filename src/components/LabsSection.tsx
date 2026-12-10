@@ -13,6 +13,8 @@ import {
   Copy,
   Check,
   LayoutDashboard,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import { useLabs, LabInput } from '../context/LabsContext';
 import { useAuth } from '../context/AuthContext';
@@ -44,6 +46,7 @@ export const LabsSection: React.FC = () => {
   const [isDashboardOpen, setIsDashboardOpen] = useState(true);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [copiedCmd, setCopiedCmd] = useState<string | null>(null);
+  const [expandedWalkthroughId, setExpandedWalkthroughId] = useState<string | null>(null);
 
   const filteredLabs = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -107,10 +110,10 @@ export const LabsSection: React.FC = () => {
           className="max-w-2xl mb-10"
         >
           <span className="text-xs font-mono uppercase tracking-[0.18em] text-[#22D3EE]">
-            Security Laboratories
+            Security Laboratories &amp; Write-Ups
           </span>
-          <h2 className="mt-2 text-3xl sm:text-4xl font-bold text-[#F8FAFC] tracking-tight">
-            Laboratory Write-Ups & Walkthroughs
+          <h2 className="font-hud mt-2 text-3xl sm:text-4xl font-bold text-[#F8FAFC] tracking-tight">
+            Laboratory Write-Ups &amp; Walkthroughs
           </h2>
           <p className="mt-3 text-base text-[#94A3B8]">
             Structured lab reports covering objective, environment, tools, methodology, findings, remediation, and captured command output.
@@ -247,12 +250,46 @@ export const LabsSection: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-slate-800/80 mb-4">
-                    <span className="text-[11px] font-mono text-slate-500 mr-2">Tools:</span>
-                    <span className="text-xs font-mono text-[#F8FAFC]">
-                      {lab.tools.join(' · ')}
-                    </span>
+                  <div className="pt-3 border-t border-slate-800/80 mb-4 flex flex-wrap items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <span className="text-[11px] font-mono text-slate-500 mr-2">Tools:</span>
+                      <span className="text-xs font-mono text-[#F8FAFC]">
+                        {lab.tools.join(' · ')}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setExpandedWalkthroughId((prev) =>
+                          prev === lab.id ? null : lab.id
+                        )
+                      }
+                      className="inline-flex items-center gap-1 text-[11px] font-mono text-[#22D3EE] hover:underline cursor-pointer shrink-0"
+                    >
+                      <span>
+                        {expandedWalkthroughId === lab.id ? 'Hide Steps' : 'Walkthrough Steps'}
+                      </span>
+                      {expandedWalkthroughId === lab.id ? (
+                        <ChevronUp className="w-3.5 h-3.5" />
+                      ) : (
+                        <ChevronDown className="w-3.5 h-3.5" />
+                      )}
+                    </button>
                   </div>
+
+                  {expandedWalkthroughId === lab.id && (
+                    <div className="mb-4 p-3.5 rounded-xl bg-[#080E19] border border-slate-800 space-y-2 text-xs">
+                      <div className="font-mono uppercase tracking-wider text-[10px] text-[#A3E635]">
+                        Step-by-Step Methodology
+                      </div>
+                      <p className="text-slate-300 whitespace-pre-line leading-relaxed">
+                        {getStructuredMeta(lab).methodology}
+                      </p>
+                      <div className="pt-2 border-t border-slate-800/80 font-mono text-[11px] text-[#22D3EE]">
+                        Remediation: <span className="text-slate-300 font-sans">{getStructuredMeta(lab).remediation}</span>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* Action Footer */}

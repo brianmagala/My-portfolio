@@ -34,6 +34,7 @@ import { AdminLabModal } from './AdminLabModal';
 import { CertificateAdminStudio } from './CertificateAdminStudio';
 import { AppearanceStudioTab } from './AppearanceStudioTab';
 import { PortraitStudioTab } from './PortraitStudioTab';
+import { GitHubProfileKitTab } from './GitHubProfileKitTab';
 import { ElectricBorder } from './ElectricBorder';
 
 const PROJECT_CATEGORIES: ProjectItem['category'][] = [
@@ -340,6 +341,7 @@ export const AdminControlPanel: React.FC = () => {
     { id: 'certificates', label: `Certificates (${certificates.length})`, icon: Award },
     { id: 'projects', label: `Projects (${allProjects.length})`, icon: FolderGit2 },
     { id: 'appearance', label: 'Appearance & FX', icon: Palette },
+    { id: 'github-kit', label: 'GitHub Kit', icon: Sparkles },
     { id: 'site', label: 'Site Config', icon: Settings },
   ];
 
@@ -1081,6 +1083,11 @@ export const AdminControlPanel: React.FC = () => {
                       </>
                     )}
                   </div>
+                )}
+
+                {/* GITHUB PROFILE README KIT TAB */}
+                {adminPanelTab === 'github-kit' && (
+                  <GitHubProfileKitTab />
                 )}
 
                 {/* SITE CONFIG TAB */}

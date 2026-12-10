@@ -23,10 +23,10 @@ interface NavbarProps {
 const NAV_ITEMS = [
   { name: 'Home', href: '#home' },
   { name: 'About', href: '#about' },
-  { name: 'Skills', href: '#skills' },
-  { name: 'Journey', href: '#journey' },
+  { name: 'Arsenal', href: '#arsenal' },
   { name: 'Projects', href: '#projects' },
-  { name: 'Certifications', href: '#certificates' },
+  { name: 'Labs', href: '#labs' },
+  { name: 'Practice', href: '#practice' },
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({ onOpenResume }) => {
@@ -41,7 +41,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResume }) => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 16);
 
-      const sections = ['home', 'dashboard', 'about', 'skills', 'journey', 'platforms', 'projects', 'labs', 'terminal', 'certificates', 'contact'];
+      const sections = ['home', 'dashboard', 'about', 'skills', 'arsenal', 'journey', 'platforms', 'projects', 'labs', 'practice', 'terminal', 'certificates', 'contact'];
       const scrollPos = window.scrollY + 180;
 
       for (const section of sections) {
@@ -50,10 +50,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResume }) => {
           const top = el.offsetTop;
           const height = el.offsetHeight;
           if (scrollPos >= top && scrollPos < top + height) {
-            // Map sub-sections cleanly to primary nav links
             if (section === 'dashboard') setActiveSection('home');
-            else if (section === 'platforms') setActiveSection('journey');
-            else if (section === 'labs') setActiveSection('projects');
+            else if (section === 'skills') setActiveSection('about');
+            else if (section === 'journey' || section === 'platforms') setActiveSection('arsenal');
+            else if (section === 'terminal') setActiveSection('practice');
             else setActiveSection(section);
             break;
           }

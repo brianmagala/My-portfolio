@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 360" width="1000" height="360" role="img" aria-label="Brian Magala SEC-ID and Featured Security Systems">
+  <defs>
+    <linearGradient id="idGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22D3EE"/>
+      <stop offset="100%" stop-color="#A3E635"/>
+    </linearGradient>
+    <style>
+      .mono { font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .hud { font-family: 'Orbitron', system-ui, sans-serif; font-weight: 700; }
+      @keyframes scanBeam { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(74px); } }
+      .beam { animation: scanBeam 3.8s ease-in-out infinite; }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="998" height="358" rx="18" fill="#04080D" stroke="#1E293B" stroke-width="1.5"/>
+
+  <!-- Left SEC-ID Card -->
+  <rect x="28" y="28" width="310" height="304" rx="16" fill="#080E19" stroke="url(#idGrad)" stroke-opacity="0.55" stroke-width="1.4"/>
+  <text x="48" y="58" font-size="11" fill="#A3E635" class="mono">SEC · ID</text>
+  <text x="318" y="58" font-size="11" fill="#94A3B8" text-anchor="end" class="mono">KABALE · 2026</text>
+
+  <rect x="128" y="82" width="110" height="110" rx="18" fill="#0B1322" stroke="#22D3EE" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text x="183" y="146" font-size="32" fill="#A3E635" text-anchor="middle" class="hud">BM</text>
+  <rect x="136" y="92" width="94" height="2" fill="#22D3EE" class="beam"/>
+
+  <text x="183" y="222" font-size="18" fill="#F8FAFC" text-anchor="middle" class="hud">Brian Magala</text>
+  <text x="183" y="244" font-size="12" fill="#22D3EE" text-anchor="middle" class="mono">Ethical Hacker Track · BSc CS</text>
+  <text x="183" y="266" font-size="11" fill="#94A3B8" text-anchor="middle" class="mono">@brianmagala · Uganda</text>
+
+  <rect x="52" y="288" width="38" height="26" rx="5" fill="#B8860B"/>
+  <g fill="#E2E8F0" opacity="0.8">
+    <rect x="120" y="290" width="4" height="22"/><rect x="128" y="290" width="2" height="22"/><rect x="134" y="290" width="5" height="22"/>
+    <rect x="144" y="290" width="3" height="22"/><rect x="152" y="290" width="2" height="22"/><rect x="158" y="290" width="4" height="22"/>
+    <rect x="167" y="290" width="3" height="22"/><rect x="174" y="290" width="5" height="22"/><rect x="184" y="290" width="2" height="22"/>
+    <rect x="190" y="290" width="4" height="22"/><rect x="199" y="290" width="2" height="22"/><rect x="206" y="290" width="4" height="22"/>
+    <rect x="215" y="290" width="3" height="22"/><rect x="223" y="290" width="5" height="22"/><rect x="233" y="290" width="2" height="22"/>
+    <rect x="240" y="290" width="4" height="22"/><rect x="249" y="290" width="3" height="22"/><rect x="257" y="290" width="4" height="22"/>
+  </g>
+
+  <!-- Right Featured Projects Panel -->
+  <rect x="362" y="28" width="610" height="304" rx="16" fill="#080E19" stroke="#1E293B" stroke-width="1.2"/>
+  <text x="388" y="58" font-size="11" fill="#22D3EE" class="mono">FEATURED SECURITY SYSTEMS</text>
+  <text x="946" y="58" font-size="11" fill="#94A3B8" text-anchor="end" class="mono">github.com/brianmagala</text>
+
+  <text x="388" y="102" font-size="14" fill="#F8FAFC" class="hud">01. Multithreaded Network Packet Analyzer</text>
+  <text x="388" y="122" font-size="12" fill="#94A3B8" class="mono">Java 17 · Raw Sockets · 45,000+ pps dissection &amp; PCAP export</text>
+
+  <text x="388" y="162" font-size="14" fill="#F8FAFC" class="hud">02. AsyncIO Vulnerability &amp; Port Scanner</text>
+  <text x="388" y="182" font-size="12" fill="#94A3B8" class="mono">Python 3 · AsyncIO · TLS/HSTS/CSP audit &amp; banner grabbing</text>
+
+  <text x="388" y="222" font-size="14" fill="#F8FAFC" class="hud">03. Zero-Trust Auth &amp; CSRF Hardening Suite</text>
+  <text x="388" y="242" font-size="12" fill="#94A3B8" class="mono">PHP 8.2 · Argon2id · Constant-time HMAC &amp; rate limiting</text>
+
+  <text x="388" y="282" font-size="14" fill="#F8FAFC" class="hud">04. Custom Intrusion Detection &amp; iptables IDS</text>
+  <text x="388" y="302" font-size="12" fill="#94A3B8" class="mono">Python Scapy · SYN/Xmas anomaly detection · Sub-50ms DROP quarantine</text>
+</svg>

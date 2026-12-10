@@ -10,7 +10,7 @@ import { auth, db, googleProvider } from '../firebase';
 
 export const ADMIN_EMAIL = 'brianmagala80@gmail.com';
 
-export type AdminPanelTab = 'overview' | 'labs' | 'certificates' | 'projects' | 'portrait' | 'appearance' | 'site';
+export type AdminPanelTab = 'overview' | 'labs' | 'certificates' | 'projects' | 'portrait' | 'appearance' | 'github-kit' | 'site';
 
 interface AuthContextType {
   user: User | null;

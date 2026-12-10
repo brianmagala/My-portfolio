@@ -41,6 +41,10 @@
   code, pre, .font-mono {
     font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
+
+  .font-hud {
+    font-family: 'Orbitron', 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
 }
 
 /* Subtle technical grid & dot patterns */
@@ -455,6 +459,21 @@
   animation: portrait-calm-breathe 6s ease-in-out infinite;
 }
 
+@keyframes hud-scan-sweep {
+  0%, 100% {
+    transform: translateY(0%);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translateY(92%);
+    opacity: 1;
+  }
+}
+
+.hud-scan-line {
+  animation: hud-scan-sweep 4.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cyber-section-highlight,
   .cert-lightning-bolt,
@@ -464,7 +483,8 @@
   .matrix-node-pulse-delay,
   .portrait-orbit-spin,
   .portrait-icon-pulse,
-  .portrait-calm-glow {
+  .portrait-calm-glow,
+  .hud-scan-line {
     animation: none !important;
     transform: none !important;
     filter: none !important;

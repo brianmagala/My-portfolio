@@ -330,6 +330,30 @@ export const LAB_STRUCTURED_META: Record<string, LabStructuredMeta> = {
       '[OK] Zero timing side-channel variance observed',
     ],
   },
+  'builtin-linux-privesc-suid': {
+    methodology:
+      '1. Enumerated SUID binaries and sudoers rules inside an isolated Ubuntu practice VM.\n2. Audited writable systemd unit paths and cron job file ownership.\n3. Stripped unnecessary SUID flags and locked systemd unit permissions to root-only.',
+    remediation:
+      'Enforce least-privilege sudo policies without wildcard binary flags, audit `find / -perm -4000` regularly, and restrict `/etc/systemd/system` ownership.',
+    snapshotOutput: [
+      '[linux] find / -perm -4000 -type f 2>/dev/null',
+      '[!] Flagged custom backup helper with group write permission',
+      '[+] Exec: chmod 0750 /opt/lab-scripts/backup.sh && chmod u-s',
+      '[OK] Privilege escalation vector closed and verified',
+    ],
+  },
+  'builtin-ip-camera-rtsp-audit': {
+    methodology:
+      '1. Placed a dedicated bench IP camera on an isolated lab VLAN (no WAN egress).\n2. Scanned exposed TCP 554 (RTSP), HTTP admin UI, and ONVIF discovery ports.\n3. Inspected authentication headers and disabled unauthenticated stream endpoints.',
+    remediation:
+      'Move surveillance cameras onto a dedicated isolated VLAN, disable UPnP/telnet, require RTSP Digest/TLS auth, and restrict NVR ingress via firewall ACLs.',
+    snapshotOutput: [
+      '[lab-bench] Isolated VLAN 192.168.50.0/24 active',
+      '[nmap] 554/tcp open rtsp · 80/tcp open http (ONVIF)',
+      '[!] Alert: Unauthenticated RTSP snapshot URI accessible on local bench',
+      '[OK] Digest authentication + VLAN DROP boundary verified',
+    ],
+  },
 };
 
 export const LAB_CATEGORY_DEFAULTS: Record<LabCategory, LabStructuredMeta> = {
@@ -646,6 +670,46 @@ export const DEFAULT_LABS: LabItem[] = [
       'nikto -h https://auth.sec-ops.local -Tuning 123b',
       'gobuster dir -u https://auth.sec-ops.local -w /usr/share/wordlists/dirb/common.txt',
       'curl -I -s https://auth.sec-ops.local | grep -iE "strict-transport|x-frame|csp"',
+    ],
+    status: 'Active',
+    isBuiltIn: true,
+  },
+  {
+    id: 'builtin-linux-privesc-suid',
+    title: 'Linux SUID & Systemd Service Privilege Audit',
+    slug: 'linux-privesc-suid',
+    category: 'Linux & PrivEsc',
+    difficulty: 'Intermediate',
+    environment: 'Kali Linux • Ubuntu Lab VM • systemd',
+    objective:
+      'Audit SUID/SGID binaries, sudoers misconfigurations, and writable cron or systemd service paths in an isolated Linux lab environment.',
+    findings:
+      'Identified an overly permissive group-writable backup script triggered by systemd; resolved by enforcing root ownership and stripping unnecessary SUID bits.',
+    tools: ['find', 'sudo', 'systemctl', 'chmod', 'linpeas-notes'],
+    commands: [
+      'find / -perm -4000 -type f 2>/dev/null',
+      'sudo -l',
+      'ls -la /etc/systemd/system/',
+    ],
+    status: 'Completed',
+    isBuiltIn: true,
+  },
+  {
+    id: 'builtin-ip-camera-rtsp-audit',
+    title: 'IP Camera RTSP Exposure & VLAN Segmentation Lab',
+    slug: 'ip-camera-rtsp-audit',
+    category: 'Hardware & ICS',
+    difficulty: 'Intermediate',
+    environment: 'Isolated Lab Bench VLAN • Nmap • Wireshark • RTSP',
+    objective:
+      'Inspect a non-production IP camera subnet for exposed RTSP streams, ONVIF endpoints, default credentials, and missing VLAN boundaries.',
+    findings:
+      'Confirmed unencrypted RTSP port 554 enumeration within the isolated lab; verified defense by enforcing Digest auth and inter-VLAN iptables ACLs.',
+    tools: ['nmap', 'wireshark', 'tcpdump', 'iptables'],
+    commands: [
+      'sudo nmap -sV -p 80,554,8000,8080 192.168.50.10',
+      'sudo tcpdump -i eth0 port 554 -nn',
+      'sudo iptables -L INPUT -n -v --line-numbers',
     ],
     status: 'Active',
     isBuiltIn: true,
